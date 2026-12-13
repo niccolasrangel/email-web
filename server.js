@@ -1,6 +1,7 @@
 import express from 'express';
 import crypto from 'node:crypto';
 import path from 'node:path';
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ImapFlow } from 'imapflow';
 import { simpleParser } from 'mailparser';
@@ -32,6 +33,18 @@ function unseal(tok) {
 
 // Sessões só na memória (nada gravado em disco)
 const sessions = new Map();
+
+// Converte imagens coladas (data:) em anexos embutidos (cid), que todos os clientes de e-mail mostram
+function inlineImages(html) {
+  if (!html) return { html: undefined, att: [] };
+  const att = [];
+  html = html.replace(/src="data:(image\/[\w.+-]+);base64,([^"]+)"/g, (_, type, data) => {
+    const cid = crypto.randomBytes(8).toString('hex') + '@mail-web';
+    att.push({ filename: 'imagem' + (att.length + 1) + '.' + (type.split('/')[1].replace('jpeg', 'jpg').replace(/\+.*/, '')), content: data, encoding: 'base64', contentType: type, cid });
+    return `src="cid:${cid}"`;
+  });
+  return { html, att };
+}
 
 // Uma conexão IMAP persistente por sessão: evita refazer login a cada clique
 async function client(s) {
@@ -277,8 +290,9 @@ app.post('/api/draft', auth, wrap(async (req) => {
   const c = await client(s);
   if (!s.special) { const l = await c.list(); s.special = Object.fromEntries(l.filter((f) => f.specialUse).map((f) => [f.specialUse, f.path])); }
   const dir = s.special['\\Drafts'] || 'Drafts';
-  const raw = await new MailComposer({ from: name ? { name, address: s.user } : s.user, to, cc, bcc, subject, text, date: new Date(),
-    attachments: (attachments || []).map((a) => ({ filename: a.name, content: a.data, encoding: 'base64', contentType: a.type })) }).compile().build();
+  const ih = inlineImages(req.body.html);
+  const raw = await new MailComposer({ from: name ? { name, address: s.user } : s.user, to, cc, bcc, subject, text, html: ih.html, date: new Date(),
+    attachments: [...ih.att, ...(attachments || [])].map((a) => a.cid ? a : ({ filename: a.name, content: a.data, encoding: 'base64', contentType: a.type })) }).compile().build();
   const r = await c.append(dir, raw, ['\\Seen', '\\Draft']);
   if (replace) await inFolder(s, dir, (cc2) => cc2.messageDelete(String(replace), { uid: true })).catch(() => {});
   return { uid: r?.uid || null, folder: dir };
@@ -315,12 +329,12 @@ app.post('/api/action', auth, wrap(async (req) => {
   });
 }));
 
-app.post('/api/send', auth, wrap(async (req) => {
-  const { to, cc, bcc, subject, text, name, attachments, inReplyTo, draftUid } = req.body;
-  const s = req.s;
-  const mail = { from: name ? { name, address: s.user } : s.user, to, cc: cc || undefined, bcc: bcc || undefined, subject, text,
+async function doSend(s, body) {
+  const { to, cc, bcc, subject, text, name, attachments, inReplyTo, draftUid } = body;
+  const ih = inlineImages(body.html);
+  const mail = { from: name ? { name, address: s.user } : s.user, to, cc: cc || undefined, bcc: bcc || undefined, subject, text, html: ih.html,
     inReplyTo: inReplyTo || undefined, references: inReplyTo || undefined,
-    attachments: (attachments || []).map((a) => ({ filename: a.name, content: a.data, encoding: 'base64', contentType: a.type })) };
+    attachments: [...ih.att, ...(attachments || []).map((a) => ({ filename: a.name, content: a.data, encoding: 'base64', contentType: a.type }))] };
   const opts = [
     { host: 'smtp.mail.me.com', port: 587, secure: false, requireTLS: true },
     { host: 'smtp.mail.me.com', port: 465, secure: true },
@@ -343,7 +357,53 @@ app.post('/api/send', auth, wrap(async (req) => {
   } catch (e) { console.error('Append Enviados:', e.message); }
   if (draftUid) { const d = s.special?.['\\Drafts'] || 'Drafts'; await inFolder(s, d, (c) => c.messageDelete(String(draftUid), { uid: true })).catch(() => {}); }
   return { ok: true };
+}
+app.post('/api/send', auth, wrap((req) => doSend(req.s, req.body)));
+
+// ===== Envio programado =====
+// Fica salvo em scheduled.json (credenciais criptografadas) e é enviado pelo servidor na hora marcada,
+// mesmo com o navegador fechado — desde que o servidor esteja rodando.
+const SCHED = path.join(DIR, 'scheduled.json');
+let jobs = [];
+try { jobs = JSON.parse(fs.readFileSync(SCHED, 'utf8')); } catch {}
+const saveJobs = () => { try { fs.writeFileSync(SCHED, JSON.stringify(jobs)); } catch (e) { console.error('Agendados:', e.message); } };
+const sealedUser = (s) => seal({ user: s.user, pass: s.pass });
+app.post('/api/schedule', auth, wrap(async (req) => {
+  const at = new Date(req.body.at);
+  if (isNaN(at) || at < Date.now() - 60000) throw new Error('Escolha um horário no futuro');
+  const { at: _, ...mail } = req.body;
+  const job = { id: crypto.randomUUID(), at: at.toISOString(), user: req.s.user, cred: sealedUser(req.s), mail };
+  jobs.push(job); saveJobs();
+  return { id: job.id, at: job.at };
 }));
+app.get('/api/scheduled', auth, wrap(async (req) => jobs.filter((j) => j.user === req.s.user)
+  .map((j) => ({ id: j.id, at: j.at, to: j.mail.to, subject: j.mail.subject || '(sem assunto)', error: j.error || null }))
+  .sort((a, b) => a.at.localeCompare(b.at))));
+app.delete('/api/scheduled/:id', auth, wrap(async (req) => {
+  const j = jobs.find((x) => x.id === req.params.id && x.user === req.s.user);
+  if (!j) throw new Error('Envio não encontrado');
+  jobs = jobs.filter((x) => x !== j); saveJobs();
+  return { mail: j.mail };
+}));
+let ticking = false;
+setInterval(async () => {
+  if (ticking) return; ticking = true;
+  try {
+    for (const j of jobs.filter((x) => !x.error && new Date(x.at) <= new Date())) {
+      const d = unseal(j.cred);
+      try {
+        if (!d) throw new Error('Credenciais inválidas');
+        const tok = j.cred;
+        let s = sessions.get(tok);
+        if (!s) { s = { user: d.user, pass: d.pass, cache: new Map() }; sessions.set(tok, s); }
+        await doSend(s, j.mail);
+        jobs = jobs.filter((x) => x !== j);
+        console.log('Envio programado enviado:', j.mail.subject);
+      } catch (e) { j.error = e.message; console.error('Envio programado:', e.message); }
+      saveJobs();
+    }
+  } finally { ticking = false; }
+}, 20000).unref?.();
 
 export default app;
 if (!process.env.VERCEL) {
