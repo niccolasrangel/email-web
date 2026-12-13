@@ -96,6 +96,118 @@ input,textarea{font:inherit;color:var(--txt);outline:none}
 #q{display:none;width:180px;height:28px;border:none;background:none;padding:0 6px}
 .pill.searching #q{display:block}
 ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35);border-radius:9px;border:2px solid transparent;background-clip:padding-box}
+/* ===== macOS 26 Tahoe / Liquid Glass ===== */
+body{background:linear-gradient(135deg,#dfe7f5 0%,#eef0f6 45%,#f3e9f1 100%)}
+@media (prefers-color-scheme:dark){body{background:linear-gradient(135deg,#14161c,#1b1a22 50%,#211a24)}}
+#app{grid-template-columns:256px 350px 1fr}
+#app.nosb{grid-template-columns:0px 350px 1fr}
+.side{margin:8px;border-radius:20px;border:.5px solid rgba(255,255,255,.7);background:rgba(246,246,250,.62);
+ backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);
+ box-shadow:0 10px 30px -8px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.8);padding:10px 8px}
+@media (prefers-color-scheme:dark){.side{background:rgba(44,44,50,.6);border-color:rgba(255,255,255,.1);box-shadow:0 10px 30px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}}
+#app.nosb .side{margin:8px 0}
+.fd{border-radius:9px;padding:6px 9px}.fd svg.i{color:var(--sub2)}.fd.flag svg.i{color:var(--sub2)}
+.fd.active{background:rgba(0,0,0,.075);font-weight:600}.fd.active svg.i{color:var(--txt)}
+@media (prefers-color-scheme:dark){.fd.active{background:rgba(255,255,255,.1)}}
+.side h3{font-size:11px;padding:12px 9px 4px}
+.col{position:relative;background:var(--bg)}
+.listcol{border-right:.5px solid var(--line)}
+.side+.col{border-radius:0}
+/* toolbar flutuando sobre o conteúdo, com borda de rolagem suave */
+.tb{position:absolute;top:0;left:0;right:0;z-index:5;height:58px;padding:0 12px;overflow:visible}
+.tb::before{content:"";position:absolute;inset:0 0 -14px;z-index:-1;pointer-events:none;
+ background:linear-gradient(var(--bg) 35%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+ mask:linear-gradient(#000 55%,transparent);-webkit-mask:linear-gradient(#000 55%,transparent)}
+#list{padding-top:62px}#view{padding-top:58px}
+.pill{height:36px;padding:0 3px;background:rgba(255,255,255,.72);border:.5px solid rgba(255,255,255,.9);
+ box-shadow:0 2px 10px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.9);
+ backdrop-filter:blur(14px) saturate(180%);-webkit-backdrop-filter:blur(14px) saturate(180%)}
+@media (prefers-color-scheme:dark){.pill{background:rgba(60,60,66,.7);border-color:rgba(255,255,255,.12);box-shadow:0 2px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1)}}
+.pill button{height:30px;min-width:36px;color:var(--txt)}
+.pill button svg.i{width:18px;height:18px}
+.tb .title b{font-size:14px}
+/* lista */
+.msg{border-bottom:none;border-radius:12px;margin:0 2px;padding:9px 12px 10px 24px}
+.msg+.msg{box-shadow:0 -.5px 0 var(--line)}
+.msg.active,.msg.active+.msg,.msg:hover+.msg{box-shadow:none}
+.msg.active{background:var(--accent);box-shadow:0 4px 14px -4px rgba(10,122,255,.5)}
+/* leitura */
+.cnt{border-bottom:none;padding:6px 28px}
+.hd{margin:0 28px;padding:14px 0 16px}
+.body{padding:20px 28px 40px}
+#composer .w{border-radius:22px;background:rgba(255,255,255,.86);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%)}
+@media (prefers-color-scheme:dark){#composer .w{background:rgba(38,38,42,.88)}}
+#composer .wt{padding:10px 12px}
+.sendb{height:30px;border-radius:999px}
+#login{background:transparent}
+#login form{padding:34px 30px;border-radius:26px;background:rgba(255,255,255,.6);border:.5px solid rgba(255,255,255,.8);backdrop-filter:blur(40px);box-shadow:0 20px 50px -12px rgba(0,0,0,.2)}
+@media (prefers-color-scheme:dark){#login form{background:rgba(44,44,50,.6);border-color:rgba(255,255,255,.1)}}/* ===== Ajuste fiel ao Mail do macOS 26 ===== */
+body{background:#fff}
+@media (prefers-color-scheme:dark){body{background:#1e1e1e}}
+#app{grid-template-columns:212px 304px 1fr}
+#app.nosb{grid-template-columns:0px 304px 1fr}
+.side{margin:6px 0 6px 6px;border-radius:18px;padding:12px 8px;
+ background:linear-gradient(180deg,rgba(226,236,248,.78),rgba(236,241,248,.78));
+ border:.5px solid rgba(0,0,0,.06);box-shadow:0 0 0 .5px rgba(255,255,255,.6) inset,0 4px 18px -6px rgba(0,0,0,.12)}
+@media (prefers-color-scheme:dark){.side{background:linear-gradient(180deg,rgba(48,52,62,.8),rgba(40,42,48,.8));border-color:rgba(255,255,255,.08)}}
+.side h3{font-size:11px;font-weight:600;color:var(--sub2);padding:14px 10px 6px}
+.fd{gap:10px;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:400}
+.fd svg.i,.fd.flag svg.i{width:20px;height:20px;stroke-width:1.45;color:var(--txt)}
+.fd.active{background:rgba(0,0,0,.06);color:var(--accent);font-weight:400}
+.fd.active svg.i{color:var(--accent)}
+@media (prefers-color-scheme:dark){.fd.active{background:rgba(255,255,255,.08)}}
+.listcol{border-right:.5px solid #d9d9dc}
+@media (prefers-color-scheme:dark){.listcol{border-color:#3a3a3c}}
+.col{background:transparent}
+.tb::before{background:linear-gradient(var(--bg) 60%,transparent);backdrop-filter:none;-webkit-backdrop-filter:none}
+.tb{gap:10px}
+.pill{background:#fff;border:none;box-shadow:0 1px 3px rgba(0,0,0,.1),0 0 0 .5px rgba(0,0,0,.07)}
+@media (prefers-color-scheme:dark){.pill{background:#2c2c2e;box-shadow:0 1px 3px rgba(0,0,0,.5),0 0 0 .5px rgba(255,255,255,.1)}}
+.pill button{min-width:36px;color:var(--txt)}
+.pill button svg.i{width:20px;height:20px;stroke-width:1.45}
+.listcol .tb .title b{font-size:13px}.listcol .tb .title small{font-size:11px}
+/* grupos centralizados e busca larga à direita */
+.col:last-child .tb>.pill:nth-of-type(2){margin-left:auto}
+#sp{width:min(320px,28vw);padding:0 12px;justify-content:flex-start}
+#sp button{order:-1;min-width:0;padding:0;color:var(--sub);pointer-events:none}
+#sp button svg.i{width:16px;height:16px}
+#q,.pill.searching #q{display:block;flex:1;width:auto;height:30px;font-size:13px}
+#q::placeholder{color:var(--sub)}
+/* lista */
+#list{padding:60px 8px 8px}
+.msg{border-radius:10px;padding:8px 12px 9px 24px}
+.r1 b{font-size:13px}.r2{font-size:12px}.r3{font-size:12px}
+/* leitura */
+.cnt{display:none}
+.hd{margin:0 28px;padding:14px 0 16px;border-bottom:.5px solid var(--line)}
+.hd b{font-size:14px}
+.body{padding:20px 28px 40px}/* ===== Ajustes ===== */
+#settings{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.18);z-index:50}
+#settings .sw{width:520px;max-width:94vw;max-height:86vh;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;animation:pop .2s ease;
+ background:rgba(246,246,248,.9);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);
+ border:.5px solid rgba(0,0,0,.08);box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.st{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;padding:10px 12px}.st b{text-align:center;font-size:13px}
+.st button{width:30px;height:30px;border-radius:50%}.st button:hover{background:var(--hover)}
+.sb{overflow:auto;padding:4px 20px 22px}
+.sb h4{font-size:11px;font-weight:600;color:var(--sub);margin:14px 4px 6px}
+.grp{background:var(--bg);border-radius:12px;border:.5px solid var(--line)}
+.ln{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;min-height:42px}
+.ln+.ln{border-top:.5px solid var(--line)}
+.ln input:not([type]),.ln select{width:220px;padding:5px 10px;border-radius:7px;border:.5px solid var(--line);background:var(--bg);color:var(--txt);font:inherit}
+.ln input[type=checkbox]{appearance:none;width:38px;height:22px;border-radius:99px;background:#d1d1d6;position:relative;cursor:pointer;transition:.2s;flex:none}
+.ln input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
+.ln input[type=checkbox]:checked{background:var(--accent)}.ln input[type=checkbox]:checked::after{left:18px}
+.sw8{display:flex;gap:8px}.sw8 i{width:18px;height:18px;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2)}
+.sw8 i.on{outline:2px solid var(--txt);outline-offset:2px}
+.fr{display:grid;grid-template-columns:24px 1fr auto auto;align-items:center;gap:10px;padding:8px 14px}.fr+.fr{border-top:.5px solid var(--line)}
+.fr svg.i{width:18px;height:18px}.fr label{font-size:11px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.fr input{accent-color:var(--accent)}
+.hint{font-size:11px;color:var(--sub);margin:8px 4px 0}
+@media (prefers-color-scheme:dark){#settings .sw{background:rgba(40,40,44,.92);border-color:rgba(255,255,255,.1)}.ln input[type=checkbox]{background:#48484a}}
+.me button{width:28px;height:28px;border-radius:50%;color:var(--sub2)}.me button:hover{background:var(--hover)}
+/* e-mail HTML com fundo branco: cartão arredondado */
+.body iframe{border-radius:14px;overflow:hidden}
+@media (prefers-color-scheme:dark){.body iframe{padding:0;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 8px 24px -8px rgba(0,0,0,.6)}}
 </style>
 </head>
 <body>
@@ -123,6 +235,7 @@ input,textarea{font:inherit;color:var(--txt);outline:none}
  <symbol id="logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></symbol>
  <symbol id="reload" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
  <symbol id="xmark" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+ <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
  <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
 </defs></svg>
 
@@ -137,9 +250,9 @@ input,textarea{font:inherit;color:var(--txt);outline:none}
 <div id="app">
   <aside class="side">
     <div class="top"><div class="pill"><button title="Ocultar barra lateral" onclick="app.classList.add('nosb')"><svg class="i"><use href="#sidebar"/></svg></button></div></div>
-    <h3>Favoritos</h3><div id="fav"></div>
-    <h3>iCloud</h3><div id="folders"></div>
-    <div class="me"><div id="meav"></div><span id="who" title="Clique para alterar seu nome" onclick="setName()"></span><button title="Sair" onclick="logout()"><svg class="i"><use href="#logout"/></svg></button></div>
+    <h3 id="favh">Favoritos</h3><div id="fav"></div>
+    <h3 id="fh">iCloud</h3><div id="folders"></div>
+    <div class="me"><div id="meav"></div><span id="who" title="Ajustes" onclick="openSettings()"></span><button title="Ajustes" onclick="openSettings()"><svg class="i"><use href="#gear"/></svg></button><button title="Sair" onclick="logout()"><svg class="i"><use href="#logout"/></svg></button></div>
   </aside>
   <section class="col listcol">
     <div class="tb">
@@ -168,6 +281,26 @@ input,textarea{font:inherit;color:var(--txt);outline:none}
   <div class="f"><label>Cc:</label><input id="ccc"></div>
   <div class="f"><label>Assunto:</label><input id="csub" oninput="ctitle.textContent=this.value||'Nova Mensagem'"></div>
   <textarea id="cbody"></textarea>
+</div></div>
+<div id="settings"><div class="sw">
+  <div class="st"><button onclick="closeSettings()" title="Fechar"><svg class="i"><use href="#xmark"/></svg></button><b>Ajustes</b><span></span></div>
+  <div class="sb">
+    <h4>Geral</h4>
+    <div class="grp">
+      <label class="ln">Nome<input id="sname" placeholder="Seu nome"></label>
+      <label class="ln">Aparência<select id="stheme"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
+      <div class="ln">Cor de destaque<div id="saccent" class="sw8"></div></div>
+    </div>
+    <h4>Visualização</h4>
+    <div class="grp">
+      <label class="ln">Mostrar fotos dos remetentes na lista<input type="checkbox" id="sphotos"></label>
+      <label class="ln">Mostrar contador de não lidas<input type="checkbox" id="scounts"></label>
+      <label class="ln">Mostrar seção iCloud na barra lateral<input type="checkbox" id="sacc"></label>
+    </div>
+    <h4>Barra lateral</h4>
+    <div class="grp" id="sfolders"></div>
+    <p class="hint">Favoritos aparecem no topo. Desmarque “Visível” para esconder a pasta da seção iCloud.</p>
+  </div>
 </div></div>
 <div id="toast"></div>
 
@@ -209,19 +342,23 @@ async function start(){$('login').style.display='none';$('app').style.display='g
   folders=await api('/api/folders');
   folders.forEach(f=>{f.label=f.path==='INBOX'?'Entrada':(names[f.special]||f.name);f.icon=f.path==='INBOX'?'tray':icons[f.special]||'folder';f.k=f.path==='INBOX'?0:(order.indexOf(f.special)+1||99)});
   folders.sort((a,b)=>a.k-b.k||a.label.localeCompare(b.label));
-  const row=(f,lbl)=>`<div class="fd ${f.path===folder?'active':''}" data-p="${esc(f.path)}" data-n="${esc(f.label)}">${ic(f.icon)}<span>${esc(lbl||f.label)}</span>${f.unseen&&f.special!=='\\Trash'&&f.special!=='\\Junk'?`<span class="n">${f.unseen}</span>`:''}</div>`;
-  const inbox=folders.find(f=>f.path==='INBOX'),sent=folders.find(f=>f.special==='\\Sent'),dr=folders.find(f=>f.special==='\\Drafts');
-  $('fav').innerHTML=[inbox&&row({...inbox,icon:'trays'},'Todas as Entradas'),dr&&row({...dr,unseen:0},'Todos os Rascunhos'),sent&&row({...sent,unseen:0},'Todos os Enviados')].join('');
-  $('folders').innerHTML=folders.map(f=>row(f)).join('');
+  renderSide();}
+function renderSide(){
+  const row=f=>`<div class="fd ${f.path===folder?'active':''}" data-p="${esc(f.path)}" data-n="${esc(f.label)}">${ic(f.icon)}<span>${esc(f.label)}</span>${cfg.counts&&f.unseen&&f.special!=='\\Trash'&&f.special!=='\\Junk'?`<span class="n">${f.unseen}</span>`:''}</div>`;
+  const favs=(cfg.fav||defFav()).map(p=>folders.find(f=>f.path===p)).filter(Boolean);
+  $('fav').innerHTML=favs.map(row).join('');$('favh').style.display=favs.length?'':'none';
+  const vis=folders.filter(f=>!(cfg.hidden||[]).includes(f.path));
+  $('folders').innerHTML=vis.map(row).join('');$('fh').style.display=$('folders').style.display=cfg.showAcc?'':'none';
   document.querySelectorAll('.fd').forEach(el=>el.onclick=()=>{folder=el.dataset.p;folderName=el.dataset.n;
     document.querySelectorAll('.fd').forEach(x=>x.classList.toggle('active',x.dataset.p===folder));loadList();});}
+const defFav=()=>folders.filter(f=>f.path==='INBOX'||f.special==='\\Drafts'||f.special==='\\Sent').map(f=>f.path);
 async function loadList(){$('ftitle').textContent=folderName+' — iCloud';$('list').innerHTML='<div class="loading">Carregando…</div>';$('fcount').textContent='';
   curUid=null;cur=null;$('view').innerHTML='<div class="empty">Nenhuma mensagem selecionada</div>';setActs(false);
   try{msgs=await api('/api/messages?folder='+encodeURIComponent(folder));render();}catch(e){toast(e.message);$('list').innerHTML='';}}
 function render(){const q=$('q').value.toLowerCase();
   const ms=msgs.filter(m=>(!onlyUnread||!m.seen)&&(!q||(m.from+m.subject+m.preview).toLowerCase().includes(q)));
   $('fcount').textContent=`${msgs.length} mensage${msgs.length===1?'m':'ns'}`;
-  $('list').innerHTML=ms.map(m=>`<div class="msg ${m.seen?'':'unread'} ${m.flagged?'flagged':''} ${m.uid===curUid?'active':''}" data-u="${m.uid}">${av(m.from,m.fromAddr,m.hash)}<div class="bx">
+  $('list').innerHTML=ms.map(m=>`<div class="msg ${m.seen?'':'unread'} ${m.flagged?'flagged':''} ${m.uid===curUid?'active':''}" data-u="${m.uid}">${cfg.photos?av(m.from,m.fromAddr,m.hash):''}<div class="bx">
     <div class="r1"><b>${esc(m.from)}</b><span>${m.hasAtt?ic('clip'):''}${fmt(m.date)}</span></div><div class="r2">${esc(m.subject)}</div><div class="r3">${esc(m.preview)||'&nbsp;'}</div></div></div>`).join('')||'<div class="loading">Nenhuma mensagem</div>';
   document.querySelectorAll('.msg').forEach(el=>el.onclick=()=>openMsg(+el.dataset.u));}
 function toggleUnread(b){onlyUnread=!onlyUnread;b.style.color=onlyUnread?'var(--accent)':'';render();}
@@ -234,7 +371,7 @@ async function openMsg(uid){curUid=uid;const mm=msgs.find(m=>m.uid===uid);mm.see
     <div class="t">Para: ${esc(m.to)}${m.cc?` &nbsp;Cc: ${esc(m.cc)}`:''}</div></div><div class="rt">${fmt(m.date)}<a onclick="this.parentNode.parentNode.querySelector('.t').insertAdjacentHTML('afterend','<div class=t>De: ${esc(esc(m.from))}</div>');this.remove()">Detalhes</a></div></div>
     ${m.attachments.length?`<div class="att" style="padding-top:12px">${m.attachments.map(a=>`<span>${ic('clip')}${esc(a)}</span>`).join('')}</div>`:''}
     <div class="body">${m.html?'<iframe sandbox="allow-popups allow-same-origin" id="fr"></iframe>':`<pre>${esc(m.text)}</pre>`}</div>`;
-  if(m.html){const fr=$('fr');fr.srcdoc='<base target="_blank"><style>body{margin:0;font:13px -apple-system,Segoe UI,sans-serif}img{max-width:100%;height:auto}</style>'+m.html;
+  if(m.html){const fr=$('fr');fr.srcdoc='<base target="_blank"><style>body{margin:0;padding:16px;font:13px -apple-system,Segoe UI,sans-serif}img{max-width:100%;height:auto}</style>'+m.html;
     fr.onload=()=>{fr.style.height=fr.contentDocument.documentElement.scrollHeight+20+'px'};}
   }catch(e){toast(e.message)}}
 async function act(a){if(!curUid)return;const uid=curUid;
@@ -254,6 +391,35 @@ function forward(){if(!cur)return;openCompose('','Fwd: '+cur.subject,`\n\n\nIní
 async function send(){if(!cto.value)return toast('Informe o destinatário');
   try{await api('/api/send',{method:'POST',body:JSON.stringify({name:localStorage.myname||localStorage.user.split('@')[0],to:cto.value,cc:ccc.value,subject:csub.value,text:cbody.value})});closeCompose();toast('Mensagem enviada');}catch(e){toast(e.message)}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCompose();});
+// ===== Ajustes (salvos no navegador) =====
+const ACC=['#0a7aff','#a550a7','#f74f9e','#ff5257','#f7821b','#ffc600','#62ba46','#8c8c8c'];
+let cfg=Object.assign({theme:'auto',accent:ACC[0],photos:true,counts:true,showAcc:true,fav:null,hidden:[]},JSON.parse(localStorage.cfg||'{}'));
+function saveCfg(){localStorage.cfg=JSON.stringify(cfg);}
+function applyTheme(){
+  for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules}catch{continue}
+    for(const r of rules)if(r.media){r._orig??=r.media.mediaText;if(!/prefers-color-scheme/.test(r._orig))continue;
+      r.media.mediaText=cfg.theme==='auto'?r._orig:cfg.theme==='dark'?'all':'not all';}}
+  document.documentElement.style.colorScheme=cfg.theme==='auto'?'light dark':cfg.theme;
+  document.documentElement.style.setProperty('--accent',cfg.accent);}
+function openSettings(){sname.value=localStorage.myname||'';stheme.value=cfg.theme;sphotos.checked=cfg.photos;scounts.checked=cfg.counts;sacc.checked=cfg.showAcc;
+  saccent.innerHTML=ACC.map(c=>`<i style="background:${c}" class="${c===cfg.accent?'on':''}" data-c="${c}"></i>`).join('');
+  saccent.querySelectorAll('i').forEach(el=>el.onclick=()=>{cfg.accent=el.dataset.c;saveCfg();applyTheme();openSettings();});
+  const fav=cfg.fav||defFav();
+  sfolders.innerHTML=folders.map(f=>`<div class="fr">${ic(f.icon)}<span>${esc(f.label)}</span><label><input type="checkbox" data-fav="${esc(f.path)}" ${fav.includes(f.path)?'checked':''}>Favorito</label><label><input type="checkbox" data-vis="${esc(f.path)}" ${cfg.hidden.includes(f.path)?'':'checked'}>Visível</label></div>`).join('')||'<div class="ln">Carregando pastas…</div>';
+  $('settings').style.display='grid';}
+function closeSettings(){$('settings').style.display='none';}
+sname.oninput=()=>{localStorage.myname=sname.value.trim();showMe();};
+stheme.onchange=()=>{cfg.theme=stheme.value;saveCfg();applyTheme();};
+sphotos.onchange=()=>{cfg.photos=sphotos.checked;saveCfg();render();};
+scounts.onchange=()=>{cfg.counts=scounts.checked;saveCfg();renderSide();};
+sacc.onchange=()=>{cfg.showAcc=sacc.checked;saveCfg();renderSide();};
+sfolders.onchange=e=>{const i=e.target;
+  if(i.dataset.fav!==undefined){const fav=cfg.fav||defFav();cfg.fav=i.checked?[...fav,i.dataset.fav]:fav.filter(p=>p!==i.dataset.fav);}
+  if(i.dataset.vis!==undefined){cfg.hidden=i.checked?cfg.hidden.filter(p=>p!==i.dataset.vis):[...cfg.hidden,i.dataset.vis];}
+  saveCfg();renderSide();};
+$('settings').onclick=e=>{if(e.target.id==='settings')closeSettings();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings();});
+applyTheme();
 if(S)start().catch(logout);
 </script>
 </body>
