@@ -267,7 +267,20 @@ body{background:#fff}
 #catt{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px}#catt span{display:flex;align-items:center;gap:5px;padding:4px 8px;border-radius:7px;background:var(--hover);font-size:12px}
 #catt span i{cursor:pointer;font-style:normal;color:var(--sub);padding-left:4px}
 .wt .tools{display:flex;gap:4px}.wt .tools button{width:30px;height:30px;border-radius:999px;color:var(--sub2)}.wt .tools button:hover{background:var(--hover)}
-.msg.dragging{opacity:.5}</style>
+.msg.dragging{opacity:.5}
+/* Compositor: tela cheia */
+#composer .w{display:flex;flex-direction:column;transition:width .35s cubic-bezier(.3,1.1,.4,1),height .35s cubic-bezier(.3,1.1,.4,1),border-radius .35s}
+#composer textarea{flex:1;min-height:300px}
+#composer{z-index:40}#menu{z-index:55}#toast{z-index:70}
+#composer.full{background:rgba(0,0,0,.25)}
+/* Topo da barra lateral: botão Nova Mensagem */
+.side .top{justify-content:space-between;align-items:center;gap:8px}
+.side .top .newb{display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:999px;color:#fff;background:var(--accent);
+ box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .15s,filter .15s}
+.side .top .newb:hover{filter:brightness(1.08)}.side .top .newb:active{transform:scale(.96)}
+.side .top .newb svg.i{width:18px;height:18px;color:#fff}
+#composer.full .w{width:calc(100vw - 24px);max-width:none;height:calc(100vh - 24px);border-radius:22px}
+#composer.full textarea{font-size:14px;padding:18px 22px;max-width:none}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -304,6 +317,10 @@ body{background:#fff}
  <symbol id="move" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.6l2 2h7.4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M9 13.5h6M12.5 11l2.5 2.5-2.5 2.5"/></symbol>
  <symbol id="dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></symbol>
  <symbol id="pencil" viewBox="0 0 24 24"><path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4z"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></symbol>
+ <symbol id="shrink" viewBox="0 0 24 24"><path d="M19 10h-5V5M5 14h5v5M14 10l6-6M10 14l-6 6"/></symbol>
+ <symbol id="unreadbox" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/><circle cx="19" cy="5" r="3" fill="currentColor"/></symbol>
+ <symbol id="cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
  <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
 </defs></svg>
 
@@ -317,8 +334,9 @@ body{background:#fff}
 
 <div id="app">
   <aside class="side">
-    <div class="top"><div class="pill"><button title="Ocultar barra lateral" onclick="app.classList.add('nosb')"><svg class="i"><use href="#sidebar"/></svg></button></div></div>
+    <div class="top"><button class="newb" title="Nova mensagem (Ctrl+N)" onclick="openCompose()"><svg class="i"><use href="#compose"/></svg></button><div class="pill"><button title="Ocultar barra lateral" onclick="app.classList.add('nosb')"><svg class="i"><use href="#sidebar"/></svg></button></div></div>
     <h3 id="favh">Favoritos</h3><div id="fav"></div>
+    <h3 id="smh">Caixas Inteligentes</h3><div id="smart"></div>
     <h3 id="fh">iCloud<button class="add" title="Nova Pasta" onclick="event.stopPropagation();newFolder()"><svg class="i"><use href="#plus"/></svg></button></h3><div id="folders"></div>
     <div class="me"><div id="meav"></div><span id="who" title="Ajustes" onclick="openSettings()"></span><button title="Ajustes" onclick="openSettings()"><svg class="i"><use href="#gear"/></svg></button><button title="Sair" onclick="logout()"><svg class="i"><use href="#logout"/></svg></button></div>
   </aside>
@@ -346,7 +364,7 @@ body{background:#fff}
 </div>
 
 <div id="composer"><div class="w">
-  <div class="wt"><button onclick="closeCompose()" title="Fechar"><svg class="i"><use href="#xmark"/></svg></button><b id="ctitle">Nova Mensagem</b><span class="tools"><button title="Anexar arquivo" onclick="cfile.click()"><svg class="i"><use href="#clip"/></svg></button><button title="Salvar rascunho" onclick="saveDraft(true)"><svg class="i"><use href="#doc"/></svg></button></span><button class="pill sendb" title="Enviar" onclick="send()"><svg class="i"><use href="#up"/></svg></button></div>
+  <div class="wt"><button onclick="closeCompose()" title="Fechar"><svg class="i"><use href="#xmark"/></svg></button><button id="cfull" title="Tela cheia (Ctrl+Shift+F)" onclick="toggleFull()"><svg class="i"><use href="#expand"/></svg></button><b id="ctitle">Nova Mensagem</b><span class="tools"><button title="Anexar arquivo" onclick="cfile.click()"><svg class="i"><use href="#clip"/></svg></button><button title="Salvar rascunho" onclick="saveDraft(true)"><svg class="i"><use href="#doc"/></svg></button></span><button class="pill sendb" title="Enviar" onclick="send()"><svg class="i"><use href="#up"/></svg></button></div>
   <div class="f"><label>Para:</label><input id="cto"></div>
   <div class="f"><label>Cc:</label><input id="ccc"></div>
   <div class="f"><label>Cco:</label><input id="cbcc"></div>
@@ -415,27 +433,34 @@ const order=['INBOX','\\Drafts','\\Sent','\\Junk','\\Trash','\\Archive'];
 async function start(){$('login').style.display='none';$('app').style.display='grid';showMe();
   new MutationObserver(()=>$('sbbtn').style.display=app.classList.contains('nosb')?'flex':'none').observe(app,{attributes:true});
   loadList();
-  await loadFolders();}
+  await loadFolders();loadSmart();}
 function renderSide(){
-  const row=f=>`<div class="fd ${f.depth?'sub':''} ${f.path===folder?'active':''}" style="${f.depth?'padding-left:'+(10+f.depth*18)+'px':''}" data-p="${esc(f.path)}" data-n="${esc(f.label)}">${ic(f.icon)}<span>${esc(f.label)}</span>${cfg.counts&&f.unseen&&f.special!=='\\Trash'&&f.special!=='\\Junk'?`<span class="n">${f.unseen}</span>`:''}</div>`;
+  const row=f=>`<div class="fd ${f.depth?'sub':''} ${f.path===folder&&!smart?'active':''}" style="${f.depth?'padding-left:'+(10+f.depth*18)+'px':''}" data-p="${esc(f.path)}" data-n="${esc(f.label)}">${ic(f.icon)}<span>${esc(f.label)}</span>${cfg.counts&&f.unseen&&f.special!=='\\Trash'&&f.special!=='\\Junk'?`<span class="n">${f.unseen}</span>`:''}</div>`;
   const favs=(cfg.fav||defFav()).map(p=>folders.find(f=>f.path===p)).filter(Boolean);
   $('fav').innerHTML=favs.map(row).join('');$('favh').style.display=favs.length?'':'none';
   const vis=folders.filter(f=>!(cfg.hidden||[]).includes(f.path));
   $('folders').innerHTML=vis.map(row).join('');$('fh').style.display=$('folders').style.display=cfg.showAcc?'':'none';
-  document.querySelectorAll('.fd').forEach(el=>{el.onclick=()=>{folder=el.dataset.p;folderName=el.dataset.n;$('q').value='';
+  renderSmart();
+  document.querySelectorAll('.fd:not(.sm)').forEach(el=>{el.onclick=()=>{smart=null;folder=el.dataset.p;folderName=el.dataset.n;$('q').value='';
     document.querySelectorAll('.fd').forEach(x=>x.classList.toggle('active',x.dataset.p===folder));loadList();};
     el.oncontextmenu=e=>{e.preventDefault();folderMenu(e.clientX,e.clientY,el.dataset.p);};
     el.ondragover=e=>{if(el.dataset.p===folder||!e.dataTransfer.types.includes('text/uid'))return;e.preventDefault();el.classList.add('drop');};
     el.ondragleave=()=>el.classList.remove('drop');
     el.ondrop=e=>{e.preventDefault();el.classList.remove('drop');const u=+e.dataTransfer.getData('text/uid');if(u)act('move',el.dataset.p,u);};});}
 const curFolder=()=>folders.find(f=>f.path===folder);
+let smart=null,smartN={};
+const SMARTS=[['unread','Não Lidas','unreadbox'],['flagged','Sinalizadas','flag'],['att','Com Anexos','clip'],['today','Hoje','cal']];
+function renderSmart(){$('smart').innerHTML=SMARTS.map(([k,l,i])=>`<div class="sm fd ${smart===k?'active':''}" data-s="${k}">${ic(i)}<span>${l}</span>${smartN[k]?`<span class="n">${smartN[k]}</span>`:''}</div>`).join('');
+  $('smart').querySelectorAll('.sm').forEach(el=>el.onclick=()=>{smart=el.dataset.s;folder='INBOX';folderName=SMARTS.find(x=>x[0]===smart)[1];$('q').value='';
+    document.querySelectorAll('.fd').forEach(x=>x.classList.toggle('active',x===el));loadList();});}
+async function loadSmart(){try{smartN=await api('/api/smart');}catch{}renderSmart();}
 async function loadFolders(){folders=await api('/api/folders');
   folders.forEach(f=>{f.label=f.path==='INBOX'?'Entrada':(names[f.special]||f.name);f.icon=f.path==='INBOX'?'tray':icons[f.special]||'folder';f.k=f.path==='INBOX'?0:(order.indexOf(f.special)+1||99);
     f.depth=f.special||f.path==='INBOX'?0:(f.path.match(/\//g)||[]).length;});
   // pastas comuns primeiro, depois as do usuário em ordem de caminho (subpastas logo abaixo da mãe)
   folders.sort((a,b)=>a.k-b.k||(a.k===99?a.path.localeCompare(b.path):a.label.localeCompare(b.label)));
   renderSide();}
-async function refreshCounts(){try{await loadFolders();}catch{}}
+async function refreshCounts(){try{await loadFolders();}catch{}loadSmart();}
 // ===== Menus =====
 function showMenu(x,y,items){const m=$('menu');
   m.innerHTML=items.map((it,i)=>it==='-'?'<hr>':it.sub?`<div class="mi dis">${esc(it.label)}</div><div class="scroll">${it.sub.map((s,j)=>`<div class="mi" data-i="${i}" data-j="${j}">${ic(s.icon||'folder')}${esc(s.label)}</div>`).join('')}</div>`
@@ -491,7 +516,7 @@ function toggleRead(uid=curUid){const m=msgs.find(x=>x.uid===uid);if(!m)return;m
 // ===== Atalhos de teclado (como no Mail) =====
 document.addEventListener('keydown',e=>{const t=e.target,typing=/INPUT|TEXTAREA|SELECT/.test(t.tagName);const mod=e.metaKey||e.ctrlKey,k=e.key.toLowerCase();
   if(mod&&k==='n'&&!e.shiftKey){e.preventDefault();openCompose();return;}
-  if($('composer').style.display==='grid'){if(mod&&k==='enter'){e.preventDefault();send();}if(mod&&k==='s'){e.preventDefault();saveDraft(true);}return;}
+  if($('composer').style.display==='grid'){if(mod&&k==='enter'){e.preventDefault();send();}if(mod&&e.shiftKey&&k==='f'){e.preventDefault();toggleFull();}if(mod&&k==='s'){e.preventDefault();saveDraft(true);}return;}
   if(typing||$('dlg').style.display==='grid')return;
   if(mod&&e.shiftKey&&k==='n'){e.preventDefault();newFolder();}
   else if(mod&&k==='r'){e.preventDefault();reply(e.shiftKey);}
@@ -504,10 +529,10 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/INPUT|TEXTAREA|
   else if(k==='arrowdown'||k==='arrowup'){const l=[...document.querySelectorAll('.msg')];const i=l.findIndex(x=>+x.dataset.u===curUid);
     const n=l[k==='arrowdown'?i+1:Math.max(0,i-1)]||l[0];if(n){e.preventDefault();openMsg(+n.dataset.u);n.scrollIntoView({block:'nearest'});}}});
 const defFav=()=>folders.filter(f=>f.path==='INBOX'||f.special==='\\Drafts'||f.special==='\\Sent').map(f=>f.path);
-async function loadList(){$('ftitle').textContent=folderName+' — iCloud';$('list').innerHTML='<div class="loading">Carregando…</div>';$('fcount').textContent='';
+async function loadList(){$('ftitle').textContent=folderName+(smart?'':' — iCloud');$('list').innerHTML='<div class="loading">Carregando…</div>';$('fcount').textContent='';
   curUid=null;cur=null;$('view').innerHTML='<div class="empty">Nenhuma mensagem selecionada</div>';setActs(false);
   limit=50;searchQ='';
-  try{msgs=await api('/api/messages?folder='+encodeURIComponent(folder));render();}catch(e){toast(e.message);$('list').innerHTML='';}}
+  try{msgs=await api('/api/messages?folder='+encodeURIComponent(folder)+(smart?'&smart='+smart+'&limit=200':''));render();}catch(e){toast(e.message);$('list').innerHTML='';}}
 let limit=50,searchQ='';
 async function loadMore(){limit+=50;try{msgs=await api(`/api/messages?folder=${encodeURIComponent(folder)}&limit=${limit}`);render();}catch(e){toast(e.message)}}
 async function serverSearch(){const v=$('q').value.trim();searchQ=v;$('list').innerHTML='<div class="loading">Buscando…</div>';
@@ -548,10 +573,12 @@ async function act(a,dest,uid=curUid){if(!uid)return;
 async function toggleFlag(){const m=msgs.find(x=>x.uid===curUid);if(!m)return;m.flagged=!m.flagged;
   $('flagb').innerHTML=ic(m.flagged?'flagf':'flag');$('flagb').classList.toggle('orange',m.flagged);render();
   api('/api/action',{method:'POST',body:JSON.stringify({folder,uid:curUid,action:m.flagged?'flag':'unflag'})}).catch(e=>toast(e.message));}
-function openCompose(to='',sub='',body='',cc=''){draftUid=null;replyTo=null;files=[];showFiles();cbcc.value='';cto.value=to;ccc.value=cc;csub.value=sub;cbody.value=body;ctitle.textContent=sub||'Nova Mensagem';$('composer').style.display='grid';(to?cbody:cto).focus();cbody.setSelectionRange(0,0);}
+function openCompose(to='',sub='',body='',cc=''){toggleFull(!!localStorage.cfull);draftUid=null;replyTo=null;files=[];showFiles();cbcc.value='';cto.value=to;ccc.value=cc;csub.value=sub;cbody.value=body;ctitle.textContent=sub||'Nova Mensagem';$('composer').style.display='grid';(to?cbody:cto).focus();cbody.setSelectionRange(0,0);}
 function closeCompose(){if($('composer').style.display!=='grid')return;
   if((cbody.value.trim()||csub.value.trim()||files.length)&&!sent){saveDraft(false);}
   sent=false;$('composer').style.display='none';}
+function toggleFull(on){const c=$('composer');on=on??!c.classList.contains('full');c.classList.toggle('full',on);localStorage.cfull=on?1:'';
+  $('cfull').innerHTML=ic(on?'shrink':'expand');$('cfull').title=on?'Sair da tela cheia':'Tela cheia';cbody.focus();}
 let files=[],draftUid=null,replyTo=null,sent=false;
 const kb=n=>!n?'':n<1024?n+' B':n<1048576?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';
 function showFiles(){$('catt').innerHTML=files.map((f,i)=>`<span>${ic('clip')}${esc(f.name)} <small>${kb(f.size)}</small><i onclick="files.splice(${i},1);showFiles()">✕</i></span>`).join('');}
@@ -577,7 +604,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('dlg').style.d
 // ===== Categorias (estilo Mail do macOS) =====
 const CATS=[['principal','Principal','person'],['transacoes','Transações','cart'],['atualizacoes','Atualizações','bubble'],['promocoes','Promoções','megaphone']];
 let cat='principal';
-const catOn=()=>cfg.cats&&folder==='INBOX';
+const catOn=()=>cfg.cats&&folder==='INBOX'&&!smart;
 const CATC={principal:'var(--accent)',transacoes:'#34c759',atualizacoes:'#5e5ce6',promocoes:'#ff375f'};
 function renderCats(){const el=$('cats');el.style.display=catOn()?'flex':'none';$('list').classList.toggle('withcats',catOn());if(!catOn())return;
   if(!el.querySelector('.thumb')){

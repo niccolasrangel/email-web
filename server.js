@@ -142,17 +142,34 @@ app.get('/api/folders', auth, wrap(async (req) => {
   return list.map((f) => ({ path: f.path, name: f.name, special: f.specialUse || null, unseen: f.status?.unseen || 0, total: f.status?.messages || 0 }));
 }));
 
+// Caixas inteligentes (procuram na Entrada)
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const SMART = {
+  unread: () => ({ seen: false }),
+  flagged: () => ({ flagged: true }),
+  att: () => ({ header: { 'content-type': 'multipart/mixed' } }),
+  today: () => ({ since: today() }),
+};
+app.get('/api/smart', auth, wrap(async (req) => inFolder(req.s, 'INBOX', async (c) => {
+  const out = {};
+  for (const k of Object.keys(SMART)) out[k] = ((await c.search(SMART[k](), { uid: true })) || []).length;
+  return out;
+})));
+
 app.get('/api/messages', auth, wrap(async (req) => {
   const folder = req.query.folder || 'INBOX';
   const s = req.s;
   const limit = Math.min(+req.query.limit || 50, 500);
   const q = (req.query.q || '').trim();
+  const smart = SMART[req.query.smart]?.();
   const out = await inFolder(s, folder, async (c) => {
     const total = c.mailbox.exists;
     if (!total) return [];
     let range;
-    if (q) {
-      const uids = await c.search({ or: [{ subject: q }, { from: q }, { to: q }, { body: q }] }, { uid: true });
+    if (q || smart) {
+      const crit = { ...(smart || {}) };
+      if (q) crit.or = [{ subject: q }, { from: q }, { to: q }, { body: q }];
+      const uids = await c.search(crit, { uid: true });
       if (!uids?.length) return [];
       range = uids.slice(-limit).join(',');
     } else range = `${Math.max(1, total - limit + 1)}:*`;
@@ -160,7 +177,7 @@ app.get('/api/messages', auth, wrap(async (req) => {
     for await (const m of c.fetch(range, { 
       uid: true, envelope: true, flags: true, bodyStructure: true,
       bodyParts: ['1'], headers: ['list-unsubscribe', 'list-id', 'precedence'],
-    }, { uid: !!q })) {
+    }, { uid: !!(q || smart) })) {
       let preview = '';
       const raw = m.bodyParts?.get('1');
       if (raw) preview = raw.toString('utf8', 0, 1500);
