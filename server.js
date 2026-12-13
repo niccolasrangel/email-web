@@ -48,10 +48,20 @@ async function client(s) {
   return s.connecting;
 }
 
-async function inFolder(s, folder, fn) {
-  const c = await client(s);
-  const lock = await c.getMailboxLock(folder);
-  try { return await fn(c); } finally { lock.release(); }
+// Na Vercel o servidor "congela" entre pedidos e a conexão IMAP morre:
+// se falhar por conexão, descarta e tenta de novo com uma nova
+async function inFolder(s, folder, fn, retry = true) {
+  try {
+    const c = await client(s);
+    const lock = await c.getMailboxLock(folder);
+    try { return await fn(c); } finally { lock.release(); }
+  } catch (e) {
+    const dead = /connection|socket|ECONNRESET|ETIMEOUT|EPIPE|closed/i.test(e.message + (e.code || ''));
+    if (!retry || !dead) throw e;
+    try { s.c?.close(); } catch {}
+    s.c = null;
+    return inFolder(s, folder, fn, false);
+  }
 }
 
 function auth(req, res, next) {
@@ -113,8 +123,9 @@ app.post('/api/logout', (req, res) => {
 });
 
 app.get('/api/folders', auth, wrap(async (req) => {
-  const c = await client(req.s);
-  const list = await c.list({ statusQuery: { unseen: true, messages: true } });
+  let list;
+  try { list = await (await client(req.s)).list({ statusQuery: { unseen: true, messages: true } }); }
+  catch { try { req.s.c?.close(); } catch {} req.s.c = null; list = await (await client(req.s)).list({ statusQuery: { unseen: true, messages: true } }); }
   req.s.special = Object.fromEntries(list.filter((f) => f.specialUse).map((f) => [f.specialUse, f.path]));
   return list.map((f) => ({ path: f.path, name: f.name, special: f.specialUse || null, unseen: f.status?.unseen || 0, total: f.status?.messages || 0 }));
 }));
@@ -168,6 +179,10 @@ app.post('/api/action', auth, wrap(async (req) => {
   const { folder, uid, action } = req.body;
   const s = req.s;
   const target = { trash: '\\Trash', archive: '\\Archive', junk: '\\Junk' }[action];
+  if (target && !s.special) {
+    const l = await (await client(s)).list();
+    s.special = Object.fromEntries(l.filter((f) => f.specialUse).map((f) => [f.specialUse, f.path]));
+  }
   return inFolder(s, folder, async (c) => {
     if (action === 'flag') await c.messageFlagsAdd(uid, ['\\Flagged'], { uid: true });
     else if (action === 'unflag') await c.messageFlagsRemove(uid, ['\\Flagged'], { uid: true });
