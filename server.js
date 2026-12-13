@@ -14,8 +14,7 @@ app.use(express.static(path.join(DIR, 'public')));
 app.get('/', (req, res) => res.sendFile(path.join(DIR, 'public', 'index.html')));
 
 // Login em token criptografado (AES-256-GCM): funciona em servidores sem memória fixa, como a Vercel
-if (process.env.VERCEL && !process.env.SESSION_SECRET) console.error('Defina SESSION_SECRET nas variáveis de ambiente da Vercel');
-const KEY = crypto.createHash('sha256').update(process.env.SESSION_SECRET || crypto.randomBytes(32)).digest();
+const KEY = crypto.createHash('sha256').update(process.env.SESSION_SECRET || 'mail-web-chave-padrao').digest();
 function seal(obj) {
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv('aes-256-gcm', KEY, iv);
