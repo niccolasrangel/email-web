@@ -1,5 +1,7 @@
 import express from 'express';
 import crypto from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ImapFlow } from 'imapflow';
 import { simpleParser } from 'mailparser';
 import nodemailer from 'nodemailer';
@@ -7,7 +9,27 @@ import MailComposer from 'nodemailer/lib/mail-composer/index.js';
 
 const app = express();
 app.use(express.json({ limit: '10mb' }));
-app.use(express.static('public'));
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+app.use(express.static(path.join(DIR, 'public')));
+app.get('/', (req, res) => res.sendFile(path.join(DIR, 'public', 'index.html')));
+
+// Login em token criptografado (AES-256-GCM): funciona em servidores sem memória fixa, como a Vercel
+if (process.env.VERCEL && !process.env.SESSION_SECRET) console.error('Defina SESSION_SECRET nas variáveis de ambiente da Vercel');
+const KEY = crypto.createHash('sha256').update(process.env.SESSION_SECRET || crypto.randomBytes(32)).digest();
+function seal(obj) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', KEY, iv);
+  const data = Buffer.concat([c.update(JSON.stringify(obj)), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), data]).toString('base64url');
+}
+function unseal(tok) {
+  try {
+    const b = Buffer.from(tok, 'base64url');
+    const d = crypto.createDecipheriv('aes-256-gcm', KEY, b.subarray(0, 12));
+    d.setAuthTag(b.subarray(12, 28));
+    return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString());
+  } catch { return null; }
+}
 
 // Sessões só na memória (nada gravado em disco)
 const sessions = new Map();
@@ -33,7 +55,12 @@ async function inFolder(s, folder, fn) {
 }
 
 function auth(req, res, next) {
-  const s = sessions.get(req.get('x-session'));
+  const tok = req.get('x-session') || '';
+  let s = sessions.get(tok);
+  if (!s) {
+    const d = unseal(tok);
+    if (d) { s = { user: d.user, pass: d.pass, cache: new Map() }; sessions.set(tok, s); }
+  }
   if (!s) return res.status(401).json({ error: 'Sessão expirada' });
   req.s = s; next();
 }
@@ -70,7 +97,7 @@ app.post('/api/login', async (req, res) => {
   const s = { user, pass, cache: new Map() };
   try {
     await client(s);
-    const id = crypto.randomUUID();
+    const id = seal({ user, pass });
     sessions.set(id, s);
     res.json({ session: id, user, hash: ghash(user) });
   } catch {
@@ -182,5 +209,8 @@ app.post('/api/send', auth, wrap(async (req) => {
   return { ok: true };
 }));
 
-const PORT = 3000;
-app.listen(PORT, '127.0.0.1', () => console.log(`Mail rodando em http://localhost:${PORT}`));
+export default app;
+if (!process.env.VERCEL) {
+  const PORT = 3000;
+  app.listen(PORT, '127.0.0.1', () => console.log(`Mail rodando em http://localhost:${PORT}`));
+}
