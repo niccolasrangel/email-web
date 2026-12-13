@@ -233,7 +233,41 @@ body{background:#fff}
 #cats .thumb.goo{animation:goo .55s cubic-bezier(.3,1.4,.5,1)}
 @keyframes goo{0%{transform:scale(1,1)}35%{transform:scale(1.04,.92)}100%{transform:scale(1,1)}}
 #cats button:active svg.i{transform:scale(.9)}
-#cats button svg.i{transition:transform .2s}</style>
+#cats button svg.i{transition:transform .2s}
+/* ===== Menus, diálogos, pastas ===== */
+.side h3{display:flex;align-items:center}
+.side h3 .add{margin-left:auto;width:20px;height:20px;border-radius:6px;color:var(--sub2);opacity:0;transition:opacity .15s;display:grid;place-items:center}
+.side h3:hover .add{opacity:1}.side h3 .add:hover{background:var(--hover)}.side h3 .add svg.i{width:14px;height:14px}
+.fd.sub{padding-left:28px}.fd.drop{background:var(--accent)!important;color:#fff}.fd.drop svg.i{color:#fff!important}
+#menu{position:fixed;z-index:50;min-width:210px;padding:5px;border-radius:12px;display:none;font-size:13px;
+ background:rgba(246,246,248,.82);backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8);
+ box-shadow:0 0 0 .5px rgba(0,0,0,.15),0 10px 30px rgba(0,0,0,.2)}
+#menu .mi{display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:7px;cursor:default;white-space:nowrap}
+#menu .mi svg.i{width:15px;height:15px}#menu .mi kbd{margin-left:auto;padding-left:18px;color:var(--sub);font:inherit;font-size:12px}
+#menu .mi:hover{background:var(--accent);color:#fff}#menu .mi:hover kbd{color:rgba(255,255,255,.8)}
+#menu .mi.dis{opacity:.4;pointer-events:none}#menu hr{border:0;border-top:.5px solid rgba(0,0,0,.12);margin:5px 10px}
+#menu .mi.red{color:#ff3b30}#menu .mi.red:hover{color:#fff;background:#ff3b30}
+#menu .scroll{max-height:320px;overflow:auto}
+@media (prefers-color-scheme:dark){#menu{background:rgba(44,44,48,.82);box-shadow:0 0 0 .5px rgba(255,255,255,.15),0 10px 30px rgba(0,0,0,.5)}#menu hr{border-color:rgba(255,255,255,.12)}}
+#dlg{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(0,0,0,.18)}
+#dlg .dw{width:300px;padding:20px 18px 16px;border-radius:22px;text-align:center;background:rgba(246,246,248,.92);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);
+ box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 20px 50px rgba(0,0,0,.25)}
+#dlg .dic{width:52px;height:52px;margin:0 auto 10px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#fff}#dlg .dic svg.i{width:30px;height:30px}
+#dlg b{display:block;font-size:13px;margin-bottom:4px}#dlg p{font-size:11px;color:var(--sub2);margin:0 0 12px}
+#dlg input{width:100%;height:28px;border-radius:7px;border:.5px solid var(--line);background:var(--bg);color:var(--txt);padding:0 8px;font-size:13px;margin-bottom:6px;outline:none}
+#dlg input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+#dlg select{width:100%;height:28px;border-radius:7px;margin-bottom:12px;font-size:12px}
+#dlg .db{display:flex;gap:8px;margin-top:8px}#dlg .db button{flex:1;height:30px;border-radius:999px;font-size:13px;background:rgba(0,0,0,.07);color:var(--txt)}
+#dlg .db button.pri{background:var(--accent);color:#fff}#dlg .db button.red{background:#ff3b30;color:#fff}
+@media (prefers-color-scheme:dark){#dlg .dw{background:rgba(44,44,48,.92)}#dlg .db button{background:rgba(255,255,255,.1)}}
+.att a{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;background:var(--hover);font-size:12px;color:inherit;text-decoration:none;cursor:pointer}
+.att a:hover{background:var(--selside)}.att a small{color:var(--sub)}
+.msg .r1 .rep{width:12px;height:12px;color:var(--sub);margin-right:3px}
+.more{display:block;margin:10px auto 18px;padding:6px 14px;border-radius:999px;font-size:12px;color:var(--accent);background:var(--hover)}
+#catt{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px}#catt span{display:flex;align-items:center;gap:5px;padding:4px 8px;border-radius:7px;background:var(--hover);font-size:12px}
+#catt span i{cursor:pointer;font-style:normal;color:var(--sub);padding-left:4px}
+.wt .tools{display:flex;gap:4px}.wt .tools button{width:30px;height:30px;border-radius:999px;color:var(--sub2)}.wt .tools button:hover{background:var(--hover)}
+.msg.dragging{opacity:.5}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -265,6 +299,11 @@ body{background:#fff}
  <symbol id="cart" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></symbol>
  <symbol id="bubble" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 7.5 0 0 1-12.3 6.7L3.5 19.5l1.4-3.8A7.3 7.3 0 0 1 3.5 11.5a8.5 7.5 0 0 1 17 0z"/></symbol>
  <symbol id="megaphone" viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l9 4.5V4.5L7 9H5a1 1 0 0 0-1 1z"/><path d="M8 15l1.2 5h2.6L10.5 15.5M19.5 9.5a3.5 3.5 0 0 1 0 5"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="folderplus" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.6l2 2h7.4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></symbol>
+ <symbol id="move" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.6l2 2h7.4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M9 13.5h6M12.5 11l2.5 2.5-2.5 2.5"/></symbol>
+ <symbol id="dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="pencil" viewBox="0 0 24 24"><path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4z"/></symbol>
  <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
 </defs></svg>
 
@@ -280,7 +319,7 @@ body{background:#fff}
   <aside class="side">
     <div class="top"><div class="pill"><button title="Ocultar barra lateral" onclick="app.classList.add('nosb')"><svg class="i"><use href="#sidebar"/></svg></button></div></div>
     <h3 id="favh">Favoritos</h3><div id="fav"></div>
-    <h3 id="fh">iCloud</h3><div id="folders"></div>
+    <h3 id="fh">iCloud<button class="add" title="Nova Pasta" onclick="event.stopPropagation();newFolder()"><svg class="i"><use href="#plus"/></svg></button></h3><div id="folders"></div>
     <div class="me"><div id="meav"></div><span id="who" title="Ajustes" onclick="openSettings()"></span><button title="Ajustes" onclick="openSettings()"><svg class="i"><use href="#gear"/></svg></button><button title="Sair" onclick="logout()"><svg class="i"><use href="#logout"/></svg></button></div>
   </aside>
   <section class="col listcol">
@@ -297,21 +336,27 @@ body{background:#fff}
       <div class="pill"><button title="Nova mensagem" onclick="openCompose()"><svg class="i"><use href="#compose"/></svg></button></div>
       <div class="pill"><button class="act" title="Responder" onclick="reply(false)"><svg class="i"><use href="#reply"/></svg></button><button class="act" title="Responder a todos" onclick="reply(true)"><svg class="i"><use href="#replyall"/></svg></button><button class="act" title="Encaminhar" onclick="forward()"><svg class="i"><use href="#fwd"/></svg></button></div>
       <div class="pill"><button class="act" title="Arquivar" onclick="act('archive')"><svg class="i"><use href="#archive"/></svg></button><button class="act" title="Apagar" onclick="act('trash')"><svg class="i"><use href="#trash"/></svg></button><button class="act" title="Lixo eletrônico" onclick="act('junk')"><svg class="i"><use href="#junkbin"/></svg></button></div>
+      <div class="pill"><button class="act" title="Mover para…" onclick="moveMenu(this)"><svg class="i"><use href="#move"/></svg></button></div>
       <div class="pill"><button class="act" id="flagb" title="Sinalizar" onclick="toggleFlag()"><svg class="i"><use href="#flag"/></svg></button></div>
       <div class="sp"></div>
-      <div class="pill" id="sp"><input id="q" placeholder="Buscar" oninput="render()"><button title="Buscar" onclick="sp.classList.toggle('searching');q.focus()"><svg class="i"><use href="#search"/></svg></button></div>
+      <div class="pill" id="sp"><input id="q" placeholder="Buscar (Enter busca na pasta toda)" oninput="render()" onkeydown="if(event.key==='Enter')serverSearch()"><button title="Buscar" onclick="sp.classList.toggle('searching');q.focus()"><svg class="i"><use href="#search"/></svg></button></div>
     </div>
     <div id="view"><div class="empty">Nenhuma mensagem selecionada</div></div>
   </section>
 </div>
 
 <div id="composer"><div class="w">
-  <div class="wt"><button onclick="closeCompose()" title="Fechar"><svg class="i"><use href="#xmark"/></svg></button><b id="ctitle">Nova Mensagem</b><button class="pill sendb" title="Enviar" onclick="send()"><svg class="i"><use href="#up"/></svg></button></div>
+  <div class="wt"><button onclick="closeCompose()" title="Fechar"><svg class="i"><use href="#xmark"/></svg></button><b id="ctitle">Nova Mensagem</b><span class="tools"><button title="Anexar arquivo" onclick="cfile.click()"><svg class="i"><use href="#clip"/></svg></button><button title="Salvar rascunho" onclick="saveDraft(true)"><svg class="i"><use href="#doc"/></svg></button></span><button class="pill sendb" title="Enviar" onclick="send()"><svg class="i"><use href="#up"/></svg></button></div>
   <div class="f"><label>Para:</label><input id="cto"></div>
   <div class="f"><label>Cc:</label><input id="ccc"></div>
+  <div class="f"><label>Cco:</label><input id="cbcc"></div>
   <div class="f"><label>Assunto:</label><input id="csub" oninput="ctitle.textContent=this.value||'Nova Mensagem'"></div>
+  <div id="catt"></div>
   <textarea id="cbody"></textarea>
+  <input type="file" id="cfile" multiple hidden onchange="addFiles(this.files);this.value=''">
 </div></div>
+<div id="menu"></div>
+<div id="dlg"><div class="dw"></div></div>
 <div id="settings"><div class="sw">
   <div class="st"><button onclick="closeSettings()" title="Fechar"><svg class="i"><use href="#xmark"/></svg></button><b>Ajustes</b><span></span></div>
   <div class="sb">
@@ -370,58 +415,165 @@ const order=['INBOX','\\Drafts','\\Sent','\\Junk','\\Trash','\\Archive'];
 async function start(){$('login').style.display='none';$('app').style.display='grid';showMe();
   new MutationObserver(()=>$('sbbtn').style.display=app.classList.contains('nosb')?'flex':'none').observe(app,{attributes:true});
   loadList();
-  folders=await api('/api/folders');
-  folders.forEach(f=>{f.label=f.path==='INBOX'?'Entrada':(names[f.special]||f.name);f.icon=f.path==='INBOX'?'tray':icons[f.special]||'folder';f.k=f.path==='INBOX'?0:(order.indexOf(f.special)+1||99)});
-  folders.sort((a,b)=>a.k-b.k||a.label.localeCompare(b.label));
-  renderSide();}
+  await loadFolders();}
 function renderSide(){
-  const row=f=>`<div class="fd ${f.path===folder?'active':''}" data-p="${esc(f.path)}" data-n="${esc(f.label)}">${ic(f.icon)}<span>${esc(f.label)}</span>${cfg.counts&&f.unseen&&f.special!=='\\Trash'&&f.special!=='\\Junk'?`<span class="n">${f.unseen}</span>`:''}</div>`;
+  const row=f=>`<div class="fd ${f.depth?'sub':''} ${f.path===folder?'active':''}" style="${f.depth?'padding-left:'+(10+f.depth*18)+'px':''}" data-p="${esc(f.path)}" data-n="${esc(f.label)}">${ic(f.icon)}<span>${esc(f.label)}</span>${cfg.counts&&f.unseen&&f.special!=='\\Trash'&&f.special!=='\\Junk'?`<span class="n">${f.unseen}</span>`:''}</div>`;
   const favs=(cfg.fav||defFav()).map(p=>folders.find(f=>f.path===p)).filter(Boolean);
   $('fav').innerHTML=favs.map(row).join('');$('favh').style.display=favs.length?'':'none';
   const vis=folders.filter(f=>!(cfg.hidden||[]).includes(f.path));
   $('folders').innerHTML=vis.map(row).join('');$('fh').style.display=$('folders').style.display=cfg.showAcc?'':'none';
-  document.querySelectorAll('.fd').forEach(el=>el.onclick=()=>{folder=el.dataset.p;folderName=el.dataset.n;
-    document.querySelectorAll('.fd').forEach(x=>x.classList.toggle('active',x.dataset.p===folder));loadList();});}
+  document.querySelectorAll('.fd').forEach(el=>{el.onclick=()=>{folder=el.dataset.p;folderName=el.dataset.n;$('q').value='';
+    document.querySelectorAll('.fd').forEach(x=>x.classList.toggle('active',x.dataset.p===folder));loadList();};
+    el.oncontextmenu=e=>{e.preventDefault();folderMenu(e.clientX,e.clientY,el.dataset.p);};
+    el.ondragover=e=>{if(el.dataset.p===folder||!e.dataTransfer.types.includes('text/uid'))return;e.preventDefault();el.classList.add('drop');};
+    el.ondragleave=()=>el.classList.remove('drop');
+    el.ondrop=e=>{e.preventDefault();el.classList.remove('drop');const u=+e.dataTransfer.getData('text/uid');if(u)act('move',el.dataset.p,u);};});}
+const curFolder=()=>folders.find(f=>f.path===folder);
+async function loadFolders(){folders=await api('/api/folders');
+  folders.forEach(f=>{f.label=f.path==='INBOX'?'Entrada':(names[f.special]||f.name);f.icon=f.path==='INBOX'?'tray':icons[f.special]||'folder';f.k=f.path==='INBOX'?0:(order.indexOf(f.special)+1||99);
+    f.depth=f.special||f.path==='INBOX'?0:(f.path.match(/\//g)||[]).length;});
+  // pastas comuns primeiro, depois as do usuário em ordem de caminho (subpastas logo abaixo da mãe)
+  folders.sort((a,b)=>a.k-b.k||(a.k===99?a.path.localeCompare(b.path):a.label.localeCompare(b.label)));
+  renderSide();}
+async function refreshCounts(){try{await loadFolders();}catch{}}
+// ===== Menus =====
+function showMenu(x,y,items){const m=$('menu');
+  m.innerHTML=items.map((it,i)=>it==='-'?'<hr>':it.sub?`<div class="mi dis">${esc(it.label)}</div><div class="scroll">${it.sub.map((s,j)=>`<div class="mi" data-i="${i}" data-j="${j}">${ic(s.icon||'folder')}${esc(s.label)}</div>`).join('')}</div>`
+    :`<div class="mi ${it.dis?'dis':''} ${it.red?'red':''}" data-i="${i}">${it.icon?ic(it.icon):''}${esc(it.label)}${it.kbd?`<kbd>${it.kbd}</kbd>`:''}</div>`).join('');
+  m.style.display='block';const r=m.getBoundingClientRect();
+  m.style.left=Math.min(x,innerWidth-r.width-8)+'px';m.style.top=Math.min(y,innerHeight-r.height-8)+'px';
+  m.querySelectorAll('.mi[data-i]').forEach(el=>el.onclick=()=>{hideMenu();const it=items[+el.dataset.i];(el.dataset.j!==undefined?it.sub[+el.dataset.j].fn:it.fn)();});}
+function hideMenu(){$('menu').style.display='none';}
+document.addEventListener('mousedown',e=>{if(!$('menu').contains(e.target))hideMenu();});
+window.addEventListener('blur',hideMenu);
+const isMac=/Mac/.test(navigator.platform),K=isMac?'⌘':'Ctrl+',SH=isMac?'⇧':'Shift+';
+const moveTargets=(uid)=>folders.filter(f=>f.path!==folder).map(f=>({label:f.label,icon:f.icon,fn:()=>act('move',f.path,uid)}));
+function msgMenu(x,y,uid){const m=msgs.find(z=>z.uid===uid);if(!m)return;
+  showMenu(x,y,[{label:'Responder',icon:'reply',kbd:K+'R',fn:()=>reply(false)},{label:'Responder a Todos',icon:'replyall',kbd:K+SH+'R',fn:()=>reply(true)},{label:'Encaminhar',icon:'fwd',kbd:K+SH+'F',fn:forward},'-',
+    {label:m.seen?'Marcar como Não Lida':'Marcar como Lida',icon:'dot',kbd:K+SH+'U',fn:()=>toggleRead(uid)},
+    {label:m.flagged?'Remover Sinalização':'Sinalizar',icon:'flag',kbd:K+SH+'L',fn:toggleFlag},'-',
+    {label:'Arquivar',icon:'archive',kbd:'⌃'+K+'A',fn:()=>act('archive',null,uid)},{label:'Mover para Lixo Eletrônico',icon:'junkbin',fn:()=>act('junk',null,uid)},
+    {label:curFolder()?.special==='\\Trash'?'Apagar Definitivamente':'Apagar',icon:'trash',kbd:'⌫',red:true,fn:()=>act('trash',null,uid)},'-',
+    {label:'Mover para',sub:moveTargets(uid)}]);}
+function moveMenu(btn){if(!curUid)return;const r=btn.getBoundingClientRect();showMenu(r.left,r.bottom+6,[{label:'Mover para',sub:moveTargets(curUid)}]);}
+function folderMenu(x,y,path){const f=folders.find(z=>z.path===path);const sys=!!f.special||path==='INBOX';
+  const it=[{label:'Nova Pasta…',icon:'folderplus',fn:()=>newFolder()},{label:'Nova Subpasta em “'+f.label+'”…',icon:'folderplus',dis:sys&&path!=='INBOX',fn:()=>newFolder(path)},'-',
+    {label:'Marcar Tudo como Lido',icon:'dot',dis:!f.unseen,fn:()=>markAllRead(path)},
+    {label:'Renomear Pasta…',icon:'pencil',dis:sys,fn:()=>renameFolder(f)},{label:'Apagar Pasta…',icon:'trash',dis:sys,red:true,fn:()=>deleteFolder(f)}];
+  if(f.special==='\\Trash'||f.special==='\\Junk')it.push('-',{label:'Apagar Itens Apagados',icon:'trash',red:true,fn:()=>emptyFolder(f)});
+  showMenu(x,y,it);}
+// ===== Diálogo (estilo alerta do macOS 26) =====
+function dlg({title,text='',input,ok='OK',red,icon='folder',sel}){return new Promise(res=>{const d=$('dlg');
+  d.querySelector('.dw').innerHTML=`<div class="dic" style="${red?'background:#ff3b30':''}">${ic(icon)}</div><b>${esc(title)}</b>${text?`<p>${esc(text)}</p>`:''}
+    ${sel?`<select id="dsel">${sel.map(o=>`<option value="${esc(o.v)}">${esc(o.l)}</option>`).join('')}</select>`:''}
+    ${input!==undefined?`<input id="din" value="${esc(input)}" placeholder="Nome">`:''}<div class="db"><button id="dno">Cancelar</button><button id="dok" class="${red?'red':'pri'}">${esc(ok)}</button></div>`;
+  d.style.display='grid';const inp=$('din');if(inp){inp.focus();inp.select();inp.onkeydown=e=>{if(e.key==='Enter')$('dok').click();};}
+  closeDlg.res=res;$('dno').onclick=()=>closeDlg();$('dok').onclick=()=>{const v={value:inp?.value.trim(),sel:$('dsel')?.value};d.style.display='none';res(v);};});}
+function closeDlg(){$('dlg').style.display='none';closeDlg.res?.(null);}
+$('dlg').onclick=e=>{if(e.target.id==='dlg')closeDlg();};
+async function newFolder(parent){
+  const opts=[{v:'',l:'iCloud (nível principal)'},...folders.filter(f=>!f.special).map(f=>({v:f.path,l:f.label}))];
+  const r=await dlg({title:'Nova Pasta',text:'A pasta será criada na sua conta iCloud e aparecerá em todos os seus dispositivos.',input:'',ok:'Criar',icon:'folderplus',sel:parent===undefined?opts:null});
+  if(!r?.value)return;try{const j=await api('/api/folder',{method:'POST',body:JSON.stringify({name:r.value,parent:parent??r.sel??''})});
+    await loadFolders();toast('Pasta “'+r.value+'” criada no iCloud');}catch(e){toast(e.message)}}
+async function renameFolder(f){const r=await dlg({title:'Renomear Pasta',input:f.label,ok:'Renomear',icon:'pencil'});if(!r?.value||r.value===f.label)return;
+  try{const j=await api('/api/folder',{method:'PATCH',body:JSON.stringify({path:f.path,name:r.value})});
+    if(folder===f.path){folder=j.path;folderName=r.value;$('ftitle').textContent=folderName+' — iCloud';}await loadFolders();toast('Pasta renomeada');}catch(e){toast(e.message)}}
+async function deleteFolder(f){const r=await dlg({title:'Apagar a pasta “'+f.label+'”?',text:'A pasta e todas as mensagens dentro dela serão apagadas do iCloud. Esta ação não pode ser desfeita.',ok:'Apagar',red:true,icon:'trash'});
+  if(!r)return;try{await api('/api/folder',{method:'DELETE',body:JSON.stringify({path:f.path})});
+    if(folder===f.path){folder='INBOX';folderName='Entrada';loadList();}await loadFolders();toast('Pasta apagada');}catch(e){toast(e.message)}}
+async function emptyFolder(f){const r=await dlg({title:'Apagar definitivamente as mensagens de “'+f.label+'”?',text:'Esta ação não pode ser desfeita.',ok:'Apagar',red:true,icon:'trash'});
+  if(!r)return;try{await api('/api/empty',{method:'POST',body:JSON.stringify({folder:f.path})});if(folder===f.path)loadList();refreshCounts();toast('Itens apagados');}catch(e){toast(e.message)}}
+async function markAllRead(path){try{const list=path===folder?msgs:[];
+  await api('/api/action',{method:'POST',body:JSON.stringify({folder:path,uid:'1:*',action:'read'})});list.forEach(m=>m.seen=true);if(path===folder)render();refreshCounts();}catch(e){toast(e.message)}}
+function toggleRead(uid=curUid){const m=msgs.find(x=>x.uid===uid);if(!m)return;m.seen=!m.seen;render();
+  api('/api/action',{method:'POST',body:JSON.stringify({folder,uid,action:m.seen?'read':'unread'})}).then(refreshCounts).catch(e=>toast(e.message));}
+// ===== Atalhos de teclado (como no Mail) =====
+document.addEventListener('keydown',e=>{const t=e.target,typing=/INPUT|TEXTAREA|SELECT/.test(t.tagName);const mod=e.metaKey||e.ctrlKey,k=e.key.toLowerCase();
+  if(mod&&k==='n'&&!e.shiftKey){e.preventDefault();openCompose();return;}
+  if($('composer').style.display==='grid'){if(mod&&k==='enter'){e.preventDefault();send();}if(mod&&k==='s'){e.preventDefault();saveDraft(true);}return;}
+  if(typing||$('dlg').style.display==='grid')return;
+  if(mod&&e.shiftKey&&k==='n'){e.preventDefault();newFolder();}
+  else if(mod&&k==='r'){e.preventDefault();reply(e.shiftKey);}
+  else if(mod&&e.shiftKey&&k==='f'){e.preventDefault();forward();}
+  else if(mod&&e.shiftKey&&k==='u'){e.preventDefault();toggleRead();}
+  else if(mod&&e.shiftKey&&k==='l'){e.preventDefault();toggleFlag();}
+  else if(e.ctrlKey&&e.metaKey&&k==='a'){e.preventDefault();act('archive');}
+  else if(mod&&k==='f'){e.preventDefault();sp.classList.add('searching');q.focus();}
+  else if(k==='delete'||k==='backspace'){e.preventDefault();act('trash');}
+  else if(k==='arrowdown'||k==='arrowup'){const l=[...document.querySelectorAll('.msg')];const i=l.findIndex(x=>+x.dataset.u===curUid);
+    const n=l[k==='arrowdown'?i+1:Math.max(0,i-1)]||l[0];if(n){e.preventDefault();openMsg(+n.dataset.u);n.scrollIntoView({block:'nearest'});}}});
 const defFav=()=>folders.filter(f=>f.path==='INBOX'||f.special==='\\Drafts'||f.special==='\\Sent').map(f=>f.path);
 async function loadList(){$('ftitle').textContent=folderName+' — iCloud';$('list').innerHTML='<div class="loading">Carregando…</div>';$('fcount').textContent='';
   curUid=null;cur=null;$('view').innerHTML='<div class="empty">Nenhuma mensagem selecionada</div>';setActs(false);
+  limit=50;searchQ='';
   try{msgs=await api('/api/messages?folder='+encodeURIComponent(folder));render();}catch(e){toast(e.message);$('list').innerHTML='';}}
+let limit=50,searchQ='';
+async function loadMore(){limit+=50;try{msgs=await api(`/api/messages?folder=${encodeURIComponent(folder)}&limit=${limit}`);render();}catch(e){toast(e.message)}}
+async function serverSearch(){const v=$('q').value.trim();searchQ=v;$('list').innerHTML='<div class="loading">Buscando…</div>';
+  try{msgs=await api(`/api/messages?folder=${encodeURIComponent(folder)}&limit=200${v?'&q='+encodeURIComponent(v):''}`);
+    const keep=$('q').value;$('q').value='';render();$('q').value=keep;$('fcount').textContent=v?`${msgs.length} resultado${msgs.length===1?'':'s'} para “${v}”`:$('fcount').textContent;}catch(e){toast(e.message)}}
 function render(){const q=$('q').value.toLowerCase();
   renderCats();const ms=msgs.filter(m=>(!catOn()||(m.cat||'principal')===cat)&&(!onlyUnread||!m.seen)&&(!q||(m.from+m.subject+m.preview).toLowerCase().includes(q)));
   $('fcount').textContent=`${msgs.length} mensage${msgs.length===1?'m':'ns'}`;
   $('list').innerHTML=ms.map(m=>`<div class="msg ${m.seen?'':'unread'} ${m.flagged?'flagged':''} ${m.uid===curUid?'active':''}" data-u="${m.uid}">${cfg.photos?av(m.from,m.fromAddr,m.hash):''}<div class="bx">
-    <div class="r1"><b>${esc(m.from)}</b><span>${m.hasAtt?ic('clip'):''}${fmt(m.date)}</span></div><div class="r2">${esc(m.subject)}</div><div class="r3">${esc(m.preview)||'&nbsp;'}</div></div></div>`).join('')||'<div class="loading">Nenhuma mensagem</div>';
-  document.querySelectorAll('.msg').forEach(el=>el.onclick=()=>openMsg(+el.dataset.u));}
+    <div class="r1"><b>${esc(m.from)}</b><span>${m.answered?ic('reply').replace('class="i"','class="i rep"'):''}${m.hasAtt?ic('clip'):''}${fmt(m.date)}</span></div><div class="r2">${esc(m.subject)}</div><div class="r3">${esc(m.preview)||'&nbsp;'}</div></div></div>`).join('')+(!searchQ&&!q&&msgs.length>=limit?'<button class="more" onclick="loadMore()">Carregar mais mensagens</button>':'')||'<div class="loading">Nenhuma mensagem</div>';
+  document.querySelectorAll('.msg').forEach(el=>{const u=+el.dataset.u;el.onclick=()=>openMsg(u);
+    el.oncontextmenu=e=>{e.preventDefault();if(curUid!==u)openMsg(u);msgMenu(e.clientX,e.clientY,u);};
+    el.draggable=true;el.ondragstart=e=>{e.dataTransfer.setData('text/uid',u);e.dataTransfer.effectAllowed='move';el.classList.add('dragging');};
+    el.ondragend=()=>el.classList.remove('dragging');});}
 function toggleUnread(b){onlyUnread=!onlyUnread;b.style.color=onlyUnread?'var(--accent)':'';render();}
 function setActs(on){document.querySelectorAll('.act').forEach(b=>b.disabled=!on);}
-async function openMsg(uid){curUid=uid;const mm=msgs.find(m=>m.uid===uid);mm.seen=true;render();setActs(true);
+async function openMsg(uid){const mm=msgs.find(m=>m.uid===uid);if(!mm)return;
+  if(curFolder()?.special==='\\Drafts'){try{const d=await api(`/api/message/${uid}?folder=${encodeURIComponent(folder)}&peek=1`);
+    openCompose(d.to,d.subject==='(sem assunto)'?'':d.subject,d.text,d.cc);cbcc.value=d.bcc||'';draftUid=uid;}catch(e){toast(e.message)}return;}
+  curUid=uid;mm.seen=true;render();setActs(true);
   $('flagb').innerHTML=ic(mm.flagged?'flagf':'flag');$('flagb').classList.toggle('orange',mm.flagged);
   $('view').innerHTML='<div class="loading">Carregando…</div>';
   try{const m=await api(`/api/message/${uid}?folder=${encodeURIComponent(folder)}`);if(curUid!==uid)return;cur=m;
   $('view').innerHTML=`<div class="cnt">1 Mensagem</div><div class="hd">${av(m.fromName,m.fromAddr,m.hash)}<div class="m"><b>${esc(m.fromName)}</b><div class="s">${esc(m.subject)}</div>
     <div class="t">Para: ${esc(m.to)}${m.cc?` &nbsp;Cc: ${esc(m.cc)}`:''}</div></div><div class="rt">${fmt(m.date)}<a onclick="this.parentNode.parentNode.querySelector('.t').insertAdjacentHTML('afterend','<div class=t>De: ${esc(esc(m.from))}</div>');this.remove()">Detalhes</a></div></div>
-    ${m.attachments.length?`<div class="att" style="padding-top:12px">${m.attachments.map(a=>`<span>${ic('clip')}${esc(a)}</span>`).join('')}</div>`:''}
+    ${m.attachments.length?`<div class="att" style="padding-top:12px">${m.attachments.map(a=>`<a href="/api/attachment/${uid}/${a.i}?folder=${encodeURIComponent(folder)}&s=${encodeURIComponent(S)}&dl=1" title="Baixar">${ic('clip')}${esc(a.name)}<small>${kb(a.size)}</small></a>`).join('')}</div>`:''}
     <div class="body">${m.html?'<iframe sandbox="allow-popups allow-same-origin" id="fr"></iframe>':`<pre>${esc(m.text)}</pre>`}</div>`;
   if(m.html){const fr=$('fr');fr.srcdoc='<base target="_blank"><style>body{margin:0;padding:16px;font:13px -apple-system,Segoe UI,sans-serif}img{max-width:100%;height:auto}</style>'+m.html;
     fr.onload=()=>{fr.style.height=fr.contentDocument.documentElement.scrollHeight+20+'px'};}
   }catch(e){toast(e.message)}}
-async function act(a){if(!curUid)return;const uid=curUid;
-  try{await api('/api/action',{method:'POST',body:JSON.stringify({folder,uid,action:a})});
-    const i=msgs.findIndex(m=>m.uid===uid);msgs.splice(i,1);toast({archive:'Arquivada',trash:'Apagada',junk:'Movida para Lixo Eletrônico'}[a]);
+async function act(a,dest,uid=curUid){if(!uid)return;
+  if(a==='trash'&&curFolder()?.special==='\\Trash')a='delete';
+  try{await api('/api/action',{method:'POST',body:JSON.stringify({folder,uid,action:a,dest})});
+    const i=msgs.findIndex(m=>m.uid===uid);if(i<0)return;msgs.splice(i,1);
+    toast({archive:'Arquivada',trash:'Apagada',junk:'Movida para Lixo Eletrônico',delete:'Apagada definitivamente',move:'Movida para '+(folders.find(f=>f.path===dest)?.label||dest)}[a]);
+    refreshCounts();if(uid!==curUid){render();return;}
     const nx=msgs[i]||msgs[i-1];if(nx)openMsg(nx.uid);else{curUid=null;render();$('view').innerHTML='<div class="empty">Nenhuma mensagem selecionada</div>';setActs(false);}}catch(e){toast(e.message)}}
 async function toggleFlag(){const m=msgs.find(x=>x.uid===curUid);if(!m)return;m.flagged=!m.flagged;
   $('flagb').innerHTML=ic(m.flagged?'flagf':'flag');$('flagb').classList.toggle('orange',m.flagged);render();
   api('/api/action',{method:'POST',body:JSON.stringify({folder,uid:curUid,action:m.flagged?'flag':'unflag'})}).catch(e=>toast(e.message));}
-function openCompose(to='',sub='',body='',cc=''){cto.value=to;ccc.value=cc;csub.value=sub;cbody.value=body;ctitle.textContent=sub||'Nova Mensagem';$('composer').style.display='grid';(to?cbody:cto).focus();cbody.setSelectionRange(0,0);}
-function closeCompose(){$('composer').style.display='none';}
+function openCompose(to='',sub='',body='',cc=''){draftUid=null;replyTo=null;files=[];showFiles();cbcc.value='';cto.value=to;ccc.value=cc;csub.value=sub;cbody.value=body;ctitle.textContent=sub||'Nova Mensagem';$('composer').style.display='grid';(to?cbody:cto).focus();cbody.setSelectionRange(0,0);}
+function closeCompose(){if($('composer').style.display!=='grid')return;
+  if((cbody.value.trim()||csub.value.trim()||files.length)&&!sent){saveDraft(false);}
+  sent=false;$('composer').style.display='none';}
+let files=[],draftUid=null,replyTo=null,sent=false;
+const kb=n=>!n?'':n<1024?n+' B':n<1048576?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';
+function showFiles(){$('catt').innerHTML=files.map((f,i)=>`<span>${ic('clip')}${esc(f.name)} <small>${kb(f.size)}</small><i onclick="files.splice(${i},1);showFiles()">✕</i></span>`).join('');}
+async function addFiles(list){for(const f of list){if(f.size>20*1048576){toast(f.name+' é grande demais (máx. 20 MB)');continue;}
+  const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(f);});
+  files.push({name:f.name,type:f.type||'application/octet-stream',size:f.size,data});}showFiles();}
+$('composer').addEventListener('dragover',e=>e.preventDefault());
+$('composer').addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();addFiles(e.dataTransfer.files);}});
+const payload=()=>({name:localStorage.myname||localStorage.user.split('@')[0],to:cto.value,cc:ccc.value,bcc:cbcc.value,subject:csub.value,text:cbody.value,attachments:files.map(({name,type,data})=>({name,type,data}))});
+async function saveDraft(manual){try{const r=await api('/api/draft',{method:'POST',body:JSON.stringify({...payload(),replace:draftUid})});draftUid=r.uid;
+  toast('Rascunho salvo');refreshCounts();if(curFolder()?.special==='\\Drafts')loadList();}catch(e){toast(e.message)}}
 const quote=()=>`\n\n\nEm ${new Date(cur.date).toLocaleString('pt-BR')}, ${cur.from} escreveu:\n\n`+cur.text.split('\n').map(l=>'> '+l).join('\n');
 function reply(all){if(!cur)return;const me=localStorage.user.toLowerCase();
   const cc=all?[cur.to,cur.cc].join(',').split(',').map(s=>s.trim()).filter(s=>s&&!s.toLowerCase().includes(me)).join(', '):'';
-  openCompose(cur.fromAddr,(/^re:/i.test(cur.subject)?'':'Re: ')+cur.subject,quote(),cc);}
+  openCompose(cur.fromAddr,(/^re:/i.test(cur.subject)?'':'Re: ')+cur.subject,quote(),cc);replyTo={uid:curUid,folder,id:cur.messageId};}
 function forward(){if(!cur)return;openCompose('','Fwd: '+cur.subject,`\n\n\nInício da mensagem encaminhada:\n\nDe: ${cur.from}\nAssunto: ${cur.subject}\nData: ${new Date(cur.date).toLocaleString('pt-BR')}\nPara: ${cur.to}\n\n${cur.text}`);}
 async function send(){if(!cto.value)return toast('Informe o destinatário');
-  try{await api('/api/send',{method:'POST',body:JSON.stringify({name:localStorage.myname||localStorage.user.split('@')[0],to:cto.value,cc:ccc.value,subject:csub.value,text:cbody.value})});closeCompose();toast('Mensagem enviada');}catch(e){toast(e.message)}}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCompose();});
+  toast('Enviando…');
+  try{await api('/api/send',{method:'POST',body:JSON.stringify({...payload(),inReplyTo:replyTo?.id,draftUid})});
+    if(replyTo){api('/api/action',{method:'POST',body:JSON.stringify({folder:replyTo.folder,uid:replyTo.uid,action:'answered'})}).catch(()=>{});const m=msgs.find(x=>x.uid===replyTo.uid);if(m){m.answered=true;render();}}
+    sent=true;closeCompose();toast('Mensagem enviada');}catch(e){toast(e.message)}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('dlg').style.display==='grid')return closeDlg();if($('menu').style.display==='block')return hideMenu();closeCompose();}});
 // ===== Categorias (estilo Mail do macOS) =====
 const CATS=[['principal','Principal','person'],['transacoes','Transações','cart'],['atualizacoes','Atualizações','bubble'],['promocoes','Promoções','megaphone']];
 let cat='principal';

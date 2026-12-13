@@ -8,7 +8,7 @@ import nodemailer from 'nodemailer';
 import MailComposer from 'nodemailer/lib/mail-composer/index.js';
 
 const app = express();
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '30mb' }));
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 app.use(express.static(path.join(DIR, 'public')));
 app.get('/', (req, res) => res.sendFile(path.join(DIR, 'public', 'index.html')));
@@ -104,8 +104,9 @@ async function parseFull(s, folder, uid) {
     return {
       subject: m.subject || '(sem assunto)', from: m.from?.text || '', fromName: m.from?.value?.[0]?.name || m.from?.value?.[0]?.address || '',
       fromAddr: m.from?.value?.[0]?.address || '', hash: ghash(m.from?.value?.[0]?.address), to: m.to?.text || '', cc: m.cc?.text || '', date: m.date,
-      html: m.html || null, text: m.text || '',
-      attachments: (m.attachments || []).filter((a) => a.contentDisposition !== 'inline').map((a) => a.filename),
+      html: m.html || null, text: m.text || '', messageId: m.messageId || null, bcc: m.bcc?.text || '',
+      attachments: (m.attachments || []).map((a, i) => ({ i, name: a.filename || 'anexo', size: a.size, type: a.contentType, inline: a.contentDisposition === 'inline' && !!a.cid })).filter((a) => !a.inline),
+      _att: m.attachments || [],
     };
   })();
   s.cache.set(key, p);
@@ -144,14 +145,22 @@ app.get('/api/folders', auth, wrap(async (req) => {
 app.get('/api/messages', auth, wrap(async (req) => {
   const folder = req.query.folder || 'INBOX';
   const s = req.s;
+  const limit = Math.min(+req.query.limit || 50, 500);
+  const q = (req.query.q || '').trim();
   const out = await inFolder(s, folder, async (c) => {
     const total = c.mailbox.exists;
     if (!total) return [];
+    let range;
+    if (q) {
+      const uids = await c.search({ or: [{ subject: q }, { from: q }, { to: q }, { body: q }] }, { uid: true });
+      if (!uids?.length) return [];
+      range = uids.slice(-limit).join(',');
+    } else range = `${Math.max(1, total - limit + 1)}:*`;
     const res = [];
-    for await (const m of c.fetch(`${Math.max(1, total - 49)}:*`, {
+    for await (const m of c.fetch(range, { 
       uid: true, envelope: true, flags: true, bodyStructure: true,
       bodyParts: ['1'], headers: ['list-unsubscribe', 'list-id', 'precedence'],
-    })) {
+    }, { uid: !!q })) {
       let preview = '';
       const raw = m.bodyParts?.get('1');
       if (raw) preview = raw.toString('utf8', 0, 1500);
@@ -160,12 +169,12 @@ app.get('/api/messages', auth, wrap(async (req) => {
         uid: m.uid, subject: m.envelope.subject || '(sem assunto)',
         from: m.envelope.from?.[0]?.name || m.envelope.from?.[0]?.address || '',
         fromAddr: m.envelope.from?.[0]?.address || '', hash: ghash(m.envelope.from?.[0]?.address),
-        date: m.envelope.date, seen: m.flags.has('\\Seen'), flagged: m.flags.has('\\Flagged'),
+        date: m.envelope.date, answered: m.flags.has('\\Answered'), seen: m.flags.has('\\Seen'), flagged: m.flags.has('\\Flagged'),
         hasAtt, rawPreview: preview,
         cat: categorize(m.envelope.from?.[0]?.address, m.envelope.subject, m.headers?.toString() || ''),
       });
     }
-    return res.reverse();
+    return res.sort((a, b) => b.uid - a.uid);
   });
   // Limpa a prévia (remove HTML/quoted-printable básico)
   for (const m of out) {
@@ -182,13 +191,85 @@ app.get('/api/messages', auth, wrap(async (req) => {
 
 app.get('/api/message/:uid', auth, wrap(async (req) => {
   const folder = req.query.folder || 'INBOX';
-  const m = await parseFull(req.s, folder, req.params.uid);
-  inFolder(req.s, folder, (c) => c.messageFlagsAdd(req.params.uid, ['\\Seen'], { uid: true })).catch(() => {});
+  const { _att, ...m } = await parseFull(req.s, folder, req.params.uid);
+  if (req.query.peek !== '1') inFolder(req.s, folder, (c) => c.messageFlagsAdd(req.params.uid, ['\\Seen'], { uid: true })).catch(() => {});
   return m;
 }));
 
+// Baixar anexo (token vai na URL para funcionar em <a href>)
+app.get('/api/attachment/:uid/:i', (req, res, next) => { req.headers['x-session'] ||= req.query.s; next(); }, auth, async (req, res) => {
+  try {
+    const m = await parseFull(req.s, req.query.folder || 'INBOX', req.params.uid);
+    const a = m._att[+req.params.i];
+    if (!a) return res.status(404).end();
+    res.set('content-type', a.contentType || 'application/octet-stream');
+    res.set('content-disposition', `${req.query.dl ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(a.filename || 'anexo')}`);
+    res.send(a.content);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ===== Pastas (criadas/alteradas direto no iCloud via IMAP) =====
+const invalidateFolders = (s) => { s.special = null; };
+app.post('/api/folder', auth, wrap(async (req) => {
+  const { name, parent } = req.body;
+  if (!name?.trim()) throw new Error('Informe um nome');
+  const c = await client(req.s);
+  let full = name.trim();
+  if (parent) {
+    const l = await c.list();
+    const d = l.find((f) => f.path === parent)?.delimiter || '/';
+    full = parent + d + full;
+  }
+  const r = await c.mailboxCreate(full);
+  try { await c.mailboxSubscribe(r.path); } catch {}
+  invalidateFolders(req.s);
+  return { path: r.path };
+}));
+app.patch('/api/folder', auth, wrap(async (req) => {
+  const { path: from, name } = req.body;
+  if (!name?.trim()) throw new Error('Informe um nome');
+  const c = await client(req.s);
+  const l = await c.list();
+  const f = l.find((x) => x.path === from);
+  if (!f || f.specialUse || from === 'INBOX') throw new Error('Esta pasta não pode ser renomeada');
+  const d = f.delimiter || '/';
+  const parts = from.split(d); parts[parts.length - 1] = name.trim();
+  const r = await c.mailboxRename(from, parts.join(d));
+  invalidateFolders(req.s);
+  return { path: r.newPath };
+}));
+app.delete('/api/folder', auth, wrap(async (req) => {
+  const p = req.body.path;
+  const c = await client(req.s);
+  const f = (await c.list()).find((x) => x.path === p);
+  if (!f || f.specialUse || p === 'INBOX') throw new Error('Esta pasta não pode ser apagada');
+  await c.mailboxDelete(p);
+  invalidateFolders(req.s);
+  return { ok: true };
+}));
+// Apagar definitivamente tudo de uma pasta (Lixo / Lixo Eletrônico)
+app.post('/api/empty', auth, wrap(async (req) => inFolder(req.s, req.body.folder, async (c) => {
+  if (c.mailbox.exists) await c.messageDelete('1:*');
+  return { ok: true };
+})));
+
+// ===== Rascunhos =====
+app.post('/api/draft', auth, wrap(async (req) => {
+  const { to, cc, bcc, subject, text, name, replace, attachments } = req.body;
+  const s = req.s;
+  const c = await client(s);
+  if (!s.special) { const l = await c.list(); s.special = Object.fromEntries(l.filter((f) => f.specialUse).map((f) => [f.specialUse, f.path])); }
+  const dir = s.special['\\Drafts'] || 'Drafts';
+  const raw = await new MailComposer({ from: name ? { name, address: s.user } : s.user, to, cc, bcc, subject, text, date: new Date(),
+    attachments: (attachments || []).map((a) => ({ filename: a.name, content: a.data, encoding: 'base64', contentType: a.type })) }).compile().build();
+  const r = await c.append(dir, raw, ['\\Seen', '\\Draft']);
+  if (replace) await inFolder(s, dir, (cc2) => cc2.messageDelete(String(replace), { uid: true })).catch(() => {});
+  return { uid: r?.uid || null, folder: dir };
+}));
+
 app.post('/api/action', auth, wrap(async (req) => {
-  const { folder, uid, action } = req.body;
+  const { folder, action, dest: moveTo } = req.body;
+  const uid = Array.isArray(req.body.uid) ? req.body.uid.join(',') : String(req.body.uid);
   const s = req.s;
   const target = { trash: '\\Trash', archive: '\\Archive', junk: '\\Junk' }[action];
   if (target && !s.special) {
@@ -199,20 +280,30 @@ app.post('/api/action', auth, wrap(async (req) => {
     if (action === 'flag') await c.messageFlagsAdd(uid, ['\\Flagged'], { uid: true });
     else if (action === 'unflag') await c.messageFlagsRemove(uid, ['\\Flagged'], { uid: true });
     else if (action === 'unread') await c.messageFlagsRemove(uid, ['\\Seen'], { uid: true });
+    else if (action === 'read') await c.messageFlagsAdd(uid, ['\\Seen'], { uid: true });
+    else if (action === 'answered') await c.messageFlagsAdd(uid, ['\\Answered'], { uid: true });
+    else if (action === 'delete') { await c.messageDelete(uid, { uid: true }); }
+    else if (action === 'move') {
+      if (!moveTo) throw new Error('Escolha a pasta');
+      await c.messageMove(uid, moveTo, { uid: true });
+      uid.split(',').forEach((u) => s.cache.delete(folder + ':' + u));
+    }
     else if (target) {
       const dest = s.special?.[target];
       if (!dest) throw new Error('Pasta não encontrada');
       await c.messageMove(uid, dest, { uid: true });
-      s.cache.delete(folder + ':' + uid);
+      uid.split(',').forEach((u) => s.cache.delete(folder + ':' + u));
     }
     return { ok: true };
   });
 }));
 
 app.post('/api/send', auth, wrap(async (req) => {
-  const { to, cc, subject, text, name } = req.body;
+  const { to, cc, bcc, subject, text, name, attachments, inReplyTo, draftUid } = req.body;
   const s = req.s;
-  const mail = { from: name ? { name, address: s.user } : s.user, to, cc: cc || undefined, subject, text };
+  const mail = { from: name ? { name, address: s.user } : s.user, to, cc: cc || undefined, bcc: bcc || undefined, subject, text,
+    inReplyTo: inReplyTo || undefined, references: inReplyTo || undefined,
+    attachments: (attachments || []).map((a) => ({ filename: a.name, content: a.data, encoding: 'base64', contentType: a.type })) };
   const opts = [
     { host: 'smtp.mail.me.com', port: 587, secure: false, requireTLS: true },
     { host: 'smtp.mail.me.com', port: 465, secure: true },
@@ -233,6 +324,7 @@ app.post('/api/send', auth, wrap(async (req) => {
     const c = await client(s);
     await c.append(sent, raw, ['\\Seen']);
   } catch (e) { console.error('Append Enviados:', e.message); }
+  if (draftUid) { const d = s.special?.['\\Drafts'] || 'Drafts'; await inFolder(s, d, (c) => c.messageDelete(String(draftUid), { uid: true })).catch(() => {}); }
   return { ok: true };
 }));
 
