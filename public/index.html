@@ -208,7 +208,19 @@ body{background:#fff}
 /* e-mail HTML com fundo branco: cartão arredondado */
 .body iframe{border-radius:14px;overflow:hidden}
 @media (prefers-color-scheme:dark){.body iframe{padding:0;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 8px 24px -8px rgba(0,0,0,.6)}}
-</style>
+/* ===== Categorias ===== */
+#cats{position:absolute;top:58px;left:10px;right:10px;z-index:5;gap:4px;padding:3px;border-radius:999px;
+ background:rgba(120,120,128,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#cats button{flex:1;height:30px;border-radius:999px;color:var(--sub2);position:relative;gap:6px;font-size:12px;font-weight:600;transition:flex .2s,background .2s}
+#cats button.on{flex:2.4;color:#fff}
+#cats button svg.i{width:17px;height:17px}
+#cats .c-principal.on{background:var(--accent)}
+#cats .c-transacoes.on{background:#34c759}
+#cats .c-atualizacoes.on{background:#5e5ce6}
+#cats .c-promocoes.on{background:#ff375f}
+#cats button:not(.on):hover{background:var(--hover);color:var(--txt)}
+#cats em{position:absolute;top:5px;right:calc(50% - 15px);width:7px;height:7px;border-radius:50%;background:var(--accent)}
+#list.withcats{padding-top:104px}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -236,6 +248,10 @@ body{background:#fff}
  <symbol id="reload" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
  <symbol id="xmark" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+ <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+ <symbol id="cart" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></symbol>
+ <symbol id="bubble" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 7.5 0 0 1-12.3 6.7L3.5 19.5l1.4-3.8A7.3 7.3 0 0 1 3.5 11.5a8.5 7.5 0 0 1 17 0z"/></symbol>
+ <symbol id="megaphone" viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l9 4.5V4.5L7 9H5a1 1 0 0 0-1 1z"/><path d="M8 15l1.2 5h2.6L10.5 15.5M19.5 9.5a3.5 3.5 0 0 1 0 5"/></symbol>
  <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
 </defs></svg>
 
@@ -260,6 +276,7 @@ body{background:#fff}
       <div class="title"><b id="ftitle">Entrada — iCloud</b><small id="fcount"></small></div>
       <div class="pill"><button title="Somente não lidas" onclick="toggleUnread(this)"><svg class="i"><use href="#filter"/></svg></button><button title="Atualizar" onclick="loadList()"><svg class="i"><use href="#reload"/></svg></button></div>
     </div>
+    <div id="cats"></div>
     <div id="list"></div>
   </section>
   <section class="col">
@@ -293,6 +310,7 @@ body{background:#fff}
     </div>
     <h4>Visualização</h4>
     <div class="grp">
+      <label class="ln">Categorias na Entrada<input type="checkbox" id="scats"></label>
       <label class="ln">Mostrar fotos dos remetentes na lista<input type="checkbox" id="sphotos"></label>
       <label class="ln">Mostrar contador de não lidas<input type="checkbox" id="scounts"></label>
       <label class="ln">Mostrar seção iCloud na barra lateral<input type="checkbox" id="sacc"></label>
@@ -356,7 +374,7 @@ async function loadList(){$('ftitle').textContent=folderName+' — iCloud';$('li
   curUid=null;cur=null;$('view').innerHTML='<div class="empty">Nenhuma mensagem selecionada</div>';setActs(false);
   try{msgs=await api('/api/messages?folder='+encodeURIComponent(folder));render();}catch(e){toast(e.message);$('list').innerHTML='';}}
 function render(){const q=$('q').value.toLowerCase();
-  const ms=msgs.filter(m=>(!onlyUnread||!m.seen)&&(!q||(m.from+m.subject+m.preview).toLowerCase().includes(q)));
+  renderCats();const ms=msgs.filter(m=>(!catOn()||(m.cat||'principal')===cat)&&(!onlyUnread||!m.seen)&&(!q||(m.from+m.subject+m.preview).toLowerCase().includes(q)));
   $('fcount').textContent=`${msgs.length} mensage${msgs.length===1?'m':'ns'}`;
   $('list').innerHTML=ms.map(m=>`<div class="msg ${m.seen?'':'unread'} ${m.flagged?'flagged':''} ${m.uid===curUid?'active':''}" data-u="${m.uid}">${cfg.photos?av(m.from,m.fromAddr,m.hash):''}<div class="bx">
     <div class="r1"><b>${esc(m.from)}</b><span>${m.hasAtt?ic('clip'):''}${fmt(m.date)}</span></div><div class="r2">${esc(m.subject)}</div><div class="r3">${esc(m.preview)||'&nbsp;'}</div></div></div>`).join('')||'<div class="loading">Nenhuma mensagem</div>';
@@ -391,9 +409,17 @@ function forward(){if(!cur)return;openCompose('','Fwd: '+cur.subject,`\n\n\nIní
 async function send(){if(!cto.value)return toast('Informe o destinatário');
   try{await api('/api/send',{method:'POST',body:JSON.stringify({name:localStorage.myname||localStorage.user.split('@')[0],to:cto.value,cc:ccc.value,subject:csub.value,text:cbody.value})});closeCompose();toast('Mensagem enviada');}catch(e){toast(e.message)}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCompose();});
+// ===== Categorias (estilo Mail do macOS) =====
+const CATS=[['principal','Principal','person'],['transacoes','Transações','cart'],['atualizacoes','Atualizações','bubble'],['promocoes','Promoções','megaphone']];
+let cat='principal';
+const catOn=()=>cfg.cats&&folder==='INBOX';
+function renderCats(){const el=$('cats');el.style.display=catOn()?'flex':'none';$('list').classList.toggle('withcats',catOn());if(!catOn())return;
+  el.innerHTML=CATS.map(([k,l,i])=>{const n=msgs.filter(m=>(m.cat||'principal')===k&&!m.seen).length;
+    return `<button class="${k===cat?'on':''} c-${k}" data-k="${k}" title="${l}">${ic(i)}${k===cat?`<span>${l}</span>`:''}${n&&k!==cat?'<em></em>':''}</button>`}).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=b.dataset.k;render();});}
 // ===== Ajustes (salvos no navegador) =====
 const ACC=['#0a7aff','#a550a7','#f74f9e','#ff5257','#f7821b','#ffc600','#62ba46','#8c8c8c'];
-let cfg=Object.assign({theme:'auto',accent:ACC[0],photos:true,counts:true,showAcc:true,fav:null,hidden:[]},JSON.parse(localStorage.cfg||'{}'));
+let cfg=Object.assign({theme:'auto',accent:ACC[0],photos:true,counts:true,cats:true,showAcc:true,fav:null,hidden:[]},JSON.parse(localStorage.cfg||'{}'));
 function saveCfg(){localStorage.cfg=JSON.stringify(cfg);}
 function applyTheme(){
   for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules}catch{continue}
@@ -401,7 +427,7 @@ function applyTheme(){
       r.media.mediaText=cfg.theme==='auto'?r._orig:cfg.theme==='dark'?'all':'not all';}}
   document.documentElement.style.colorScheme=cfg.theme==='auto'?'light dark':cfg.theme;
   document.documentElement.style.setProperty('--accent',cfg.accent);}
-function openSettings(){sname.value=localStorage.myname||'';stheme.value=cfg.theme;sphotos.checked=cfg.photos;scounts.checked=cfg.counts;sacc.checked=cfg.showAcc;
+function openSettings(){sname.value=localStorage.myname||'';stheme.value=cfg.theme;sphotos.checked=cfg.photos;scats.checked=cfg.cats;scounts.checked=cfg.counts;sacc.checked=cfg.showAcc;
   saccent.innerHTML=ACC.map(c=>`<i style="background:${c}" class="${c===cfg.accent?'on':''}" data-c="${c}"></i>`).join('');
   saccent.querySelectorAll('i').forEach(el=>el.onclick=()=>{cfg.accent=el.dataset.c;saveCfg();applyTheme();openSettings();});
   const fav=cfg.fav||defFav();
@@ -410,6 +436,7 @@ function openSettings(){sname.value=localStorage.myname||'';stheme.value=cfg.the
 function closeSettings(){$('settings').style.display='none';}
 sname.oninput=()=>{localStorage.myname=sname.value.trim();showMe();};
 stheme.onchange=()=>{cfg.theme=stheme.value;saveCfg();applyTheme();};
+scats.onchange=()=>{cfg.cats=scats.checked;saveCfg();render();};
 sphotos.onchange=()=>{cfg.photos=sphotos.checked;saveCfg();render();};
 scounts.onchange=()=>{cfg.counts=scounts.checked;saveCfg();renderSide();};
 sacc.onchange=()=>{cfg.showAcc=sacc.checked;saveCfg();renderSide();};

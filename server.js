@@ -79,6 +79,18 @@ const wrap = (fn) => async (req, res) => {
 };
 
 const ghash = (a) => crypto.createHash('sha256').update((a || '').trim().toLowerCase()).digest('hex');
+// Categorias no estilo do Mail do macOS (aproximação por regras)
+function categorize(addr = '', subject = '', headers = '') {
+  const a = addr.toLowerCase(), s = (subject || '').toLowerCase(), h = headers.toLowerCase();
+  const T = /(pedido|compra|recibo|fatura|nota fiscal|pagamento|boleto|pix|entrega|enviado|rastreio|reserva|ingresso|order|receipt|invoice|payment|shipped|shipping|delivery|booking|confirma[cç][aã]o|confirmation|transa[cç][aã]o|transaction|statement|extrato)/;
+  const P = /(promo|oferta|desconto|cupom|% ?off|liquida|black friday|sale|deal|frete gr[aá]tis|newsletter|imperd[ií]vel|[uú]ltimas horas|exclusiv|save \d|economize)/;
+  const bulk = /list-unsubscribe|list-id|precedence: *(bulk|list)/.test(h);
+  const robot = /(no-?reply|nao-?responda|notifica|notification|alert|update|news|info@|mailer|marketing|support@|hello@|team@)/.test(a);
+  if (T.test(s)) return 'transacoes';
+  if (P.test(s) || (bulk && /(marketing|promo|offers|deals|news)/.test(a))) return 'promocoes';
+  if (bulk || robot) return 'atualizacoes';
+  return 'principal';
+}
 const clean = (t) => (t || '').replace(/\s+/g, ' ').trim().slice(0, 180);
 
 async function parseFull(s, folder, uid) {
@@ -138,7 +150,7 @@ app.get('/api/messages', auth, wrap(async (req) => {
     const res = [];
     for await (const m of c.fetch(`${Math.max(1, total - 49)}:*`, {
       uid: true, envelope: true, flags: true, bodyStructure: true,
-      bodyParts: ['1'],
+      bodyParts: ['1'], headers: ['list-unsubscribe', 'list-id', 'precedence'],
     })) {
       let preview = '';
       const raw = m.bodyParts?.get('1');
@@ -150,6 +162,7 @@ app.get('/api/messages', auth, wrap(async (req) => {
         fromAddr: m.envelope.from?.[0]?.address || '', hash: ghash(m.envelope.from?.[0]?.address),
         date: m.envelope.date, seen: m.flags.has('\\Seen'), flagged: m.flags.has('\\Flagged'),
         hasAtt, rawPreview: preview,
+        cat: categorize(m.envelope.from?.[0]?.address, m.envelope.subject, m.headers?.toString() || ''),
       });
     }
     return res.reverse();
