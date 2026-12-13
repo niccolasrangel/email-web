@@ -229,13 +229,9 @@ body{background:#fff}
 #cats em{transition:opacity .3s}
 #cats .thumb{position:absolute;top:3px;bottom:3px;left:3px;border-radius:999px;z-index:0;pointer-events:none;
  transition:background-color .4s;
- box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 2px rgba(0,0,0,.15),0 4px 12px -2px rgba(0,0,0,.25)}
-#cats .thumb::before{content:"";position:absolute;inset:0;border-radius:inherit;
- background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.06) 55%,rgba(255,255,255,.12))}
-#cats .thumb::after{content:"";position:absolute;left:12%;right:12%;top:1px;height:40%;border-radius:999px;
- background:linear-gradient(rgba(255,255,255,.5),transparent);filter:blur(1px)}
+ box-shadow:0 1px 2px rgba(0,0,0,.12),0 2px 6px -1px rgba(0,0,0,.12)}
 #cats .thumb.goo{animation:goo .55s cubic-bezier(.3,1.4,.5,1)}
-@keyframes goo{0%{transform:scale(1,1)}30%{transform:scale(1.08,.84)}60%{transform:scale(.97,1.05)}100%{transform:scale(1,1)}}
+@keyframes goo{0%{transform:scale(1,1)}35%{transform:scale(1.04,.92)}100%{transform:scale(1,1)}}
 #cats button:active svg.i{transform:scale(.9)}
 #cats button svg.i{transition:transform .2s}</style>
 </head>
@@ -438,7 +434,8 @@ function renderCats(){const el=$('cats');el.style.display=catOn()?'flex':'none';
     requestAnimationFrame(()=>moveThumb(false));}
   el.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;b.classList.toggle('on',k===cat);
     b.querySelector('em').style.opacity=k!==cat&&msgs.some(m=>(m.cat||'principal')===k&&!m.seen)?1:0;});
-  moveThumb(true);}
+  const ch=renderCats.last!==undefined&&renderCats.last!==cat;renderCats.last=cat;
+  if(ch)moveThumb(true);else{const b=el.querySelector('button.on'),th=el.querySelector('.thumb');if(b&&th){th.style.background=CATC[cat];th.style.left=b.offsetLeft+'px';th.style.width=b.offsetWidth+'px';}}}
 // O "vidro" segue o botão enquanto ele se expande, com efeito elástico
 function moveThumb(anim){const el=$('cats'),th=el.querySelector('.thumb'),b=el.querySelector('button.on');if(!th||!b)return;
   th.style.background=CATC[cat];
