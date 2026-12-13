@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mail</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root{--bg:#fff;--side:rgba(236,236,240,.82);--line:#e5e5e7;--txt:#1d1d1f;--sub:#86868b;--sub2:#6e6e73;--accent:#0a7aff;--hover:rgba(0,0,0,.05);--selside:rgba(0,0,0,.08);--pill:rgba(255,255,255,.85);--pillb:rgba(0,0,0,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#1e1e20;--side:rgba(40,40,44,.85);--line:#38383a;--txt:#f5f5f7;--sub:#8e8e93;--sub2:#a1a1a6;--hover:rgba(255,255,255,.06);--selside:rgba(255,255,255,.1);--pill:rgba(58,58,62,.85);--pillb:rgba(255,255,255,.1)}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:13px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--txt);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:inherit;color:var(--txt);background:none;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+input,textarea{font:inherit;color:var(--txt);outline:none}
+/* login */
+#login{position:fixed;inset:0;display:grid;place-items:center;background:var(--side)}
+#login form{width:340px;display:grid;gap:10px;text-align:center}
+.appicon{width:84px;height:84px;margin:0 auto 10px;border-radius:20px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#59c3ff,#0a6dff);box-shadow:0 10px 30px rgba(10,110,255,.3),inset 0 1px 0 rgba(255,255,255,.4)}
+.appicon svg.i{width:46px;height:46px;stroke-width:1.4}
+#login h1{font-size:22px;font-weight:700}#login p{color:var(--sub);font-size:12px;margin-bottom:6px}
+#login input{padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg)}
+#login input:focus{box-shadow:0 0 0 3px rgba(10,122,255,.35)}
+#lb{height:34px;border-radius:9px;background:var(--accent);color:#fff;font-weight:600;margin-top:4px}
+/* layout */
+#app{display:none;height:100%;grid-template-columns:240px 340px 1fr}
+#app{transition:grid-template-columns .25s ease}
+#app.nosb{grid-template-columns:0px 340px 1fr}
+#app.nosb .side{padding:0;border:none;overflow:hidden;visibility:hidden}
+.tb{min-width:0;overflow:hidden}.pill{flex:none}
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:auto;padding:10px 10px 12px}
+.side .top{display:flex;justify-content:flex-end;padding:2px 2px 10px}
+.side h3{font-size:11px;font-weight:600;color:var(--sub);padding:10px 8px 4px}
+.fd{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:7px;cursor:pointer;font-size:13px}
+.fd svg.i{color:var(--accent);width:18px;height:18px}
+.fd .n{margin-left:auto;color:var(--sub);font-size:12px}
+.fd:hover{background:var(--hover)}.fd.active{background:var(--selside)}
+.fd.flag svg.i{color:#ff9500}
+.me{margin-top:auto;display:flex;align-items:center;gap:8px;padding:8px;font-size:12px;color:var(--sub2)}
+.me span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.col{display:flex;flex-direction:column;min-width:0;min-height:0}
+.listcol{border-right:1px solid var(--line)}
+/* toolbar */
+.tb{height:52px;display:flex;align-items:center;gap:8px;padding:0 12px;flex:none}
+.tb .title{flex:1;min-width:0}.tb .title b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb .title small{color:var(--sub);font-size:11px}
+.pill{display:inline-flex;align-items:center;height:34px;border-radius:999px;background:var(--pill);border:.5px solid var(--pillb);box-shadow:0 1px 4px rgba(0,0,0,.07),inset 0 1px 0 rgba(255,255,255,.5);backdrop-filter:blur(20px);padding:0 4px}
+.pill button{height:30px;min-width:34px;border-radius:999px;color:var(--sub2)}
+.pill button:hover{background:var(--hover);color:var(--txt)}
+.pill button:disabled{opacity:.35;cursor:default;background:none}
+.pill .orange{color:#ff9500}
+.sp{flex:1}
+/* list */
+#list{flex:1;overflow:auto;padding:0 8px 8px}
+.msg{padding:8px 12px 9px 22px;border-radius:10px;cursor:pointer;position:relative;border-bottom:1px solid var(--line)}
+.msg:hover{background:var(--hover)}
+.msg.unread::before{content:"";position:absolute;left:7px;top:13px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.msg.flagged::after{content:"";position:absolute;right:12px;bottom:12px;width:6px;height:8px;background:#ff9500;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}
+.r1{display:flex;gap:8px;align-items:baseline}.r1 b{flex:1;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r1 span{color:var(--sub);font-size:12px;flex:none;display:flex;align-items:center;gap:4px}.r1 span svg.i{width:12px;height:12px}
+.r2{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r3{font-size:12.5px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px}
+.msg.active{background:var(--accent);color:#fff;border-color:transparent}
+.msg.active .r1 span,.msg.active .r3{color:rgba(255,255,255,.85)}.msg.active::before{background:#fff}
+.msg:has(+.msg.active){border-color:transparent}
+/* reader */
+#view{flex:1;overflow:auto}
+.cnt{padding:4px 24px 10px;color:var(--sub);font-size:12px;border-bottom:1px solid var(--line)}
+.hd{display:flex;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;position:relative;overflow:hidden}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+.av img.logo{object-fit:cover;padding:0;transform:scale(1.08)}
+.av{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}.av img{border-radius:50%}
+.msg{display:flex;gap:10px}.msg .av{width:32px;height:32px;font-size:12px;margin-top:2px}.msg .bx{flex:1;min-width:0}
+.me .av{width:28px;height:28px;font-size:11px}.me span{color:var(--txt);font-weight:500;cursor:pointer}
+.hd .m{flex:1;min-width:0}.hd b{font-size:14px;font-weight:700}.hd .s{font-size:13px;margin:1px 0 3px}.hd .t{color:var(--sub);font-size:12px}
+.hd .rt{text-align:right;color:var(--sub);font-size:12px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.hd .rt a{color:var(--accent);cursor:pointer}
+.body{padding:18px 24px 30px}
+.body iframe{width:100%;border:none;background:#fff;min-height:400px;display:block}
+.body pre{white-space:pre-wrap;font:inherit;font-size:13px;line-height:1.5}
+.att{display:flex;gap:8px;flex-wrap:wrap;padding:0 24px 16px}.att span{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;background:var(--hover);font-size:12px}
+.empty{height:100%;display:grid;place-items:center;color:var(--sub);font-size:15px}
+.loading{padding:30px;color:var(--sub);text-align:center}
+/* compose */
+#composer{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.15)}
+#composer .w{width:620px;max-width:94vw;background:var(--bg);border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.3);border:.5px solid var(--line);overflow:hidden;animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:scale(.97)}}
+#composer .wt{display:flex;align-items:center;padding:8px 10px;gap:8px;border-bottom:1px solid var(--line)}
+#composer .wt b{flex:1;text-align:center;font-size:13px}
+#composer .f{display:flex;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+#composer .f label{color:var(--sub);width:60px}
+#composer .f input{flex:1;border:none;background:none}
+#composer textarea{width:100%;height:300px;border:none;background:none;padding:14px 16px;resize:none;font-size:13px}
+.sendb{color:#fff!important;background:var(--accent)!important;width:30px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:9px 18px;border-radius:999px;display:none;background:rgba(30,30,30,.85);color:#fff;font-size:12px;backdrop-filter:blur(10px)}
+#q{display:none;width:180px;height:28px;border:none;background:none;padding:0 6px}
+.pill.searching #q{display:block}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35);border-radius:9px;border:2px solid transparent;background-clip:padding-box}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="envelope" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></symbol>
+ <symbol id="tray" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M3.5 13.5h5l1 2h5l1-2h5"/></symbol>
+ <symbol id="trays" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="13" rx="3"/><path d="M3.5 14h5l1 2h5l1-2h5M6 3.5h12"/></symbol>
+ <symbol id="send" viewBox="0 0 24 24"><path d="M20.5 3.5 10 14"/><path d="M20.5 3.5 14 20.5l-4-6.5-6.5-4z"/></symbol>
+ <symbol id="doc" viewBox="0 0 24 24"><path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/></symbol>
+ <symbol id="trash" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6.5V4.5h5v2M6 6.5l1 12.5a1.8 1.8 0 0 0 1.8 1.5h6.4a1.8 1.8 0 0 0 1.8-1.5l1-12.5M10 10.5v6M14 10.5v6"/></symbol>
+ <symbol id="junk" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m9 9.5 6 5M15 9.5l-6 5"/></symbol>
+ <symbol id="junkbin" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="4.5" rx="1.5"/><path d="M5.5 8.5v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-10M10 12l4 4M14 12l-4 4"/></symbol>
+ <symbol id="archive" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="4.5" rx="1.5"/><path d="M5.5 8.5v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-10M10 12.5h4"/></symbol>
+ <symbol id="folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.6l2 2h7.4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 10h17"/></symbol>
+ <symbol id="flag" viewBox="0 0 24 24"><path d="M5.5 21V4M5.5 4.5h12l-2.5 4.5 2.5 4.5h-12"/></symbol>
+ <symbol id="flagf" viewBox="0 0 24 24"><path d="M5.5 21V4" /><path d="M5.5 4.5h12l-2.5 4.5 2.5 4.5h-12z" fill="currentColor"/></symbol>
+ <symbol id="compose" viewBox="0 0 24 24"><path d="M12 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V12"/><path d="M17.8 3.2a1.9 1.9 0 0 1 2.9 2.7L12 14.6l-3.5.9.9-3.5z"/></symbol>
+ <symbol id="reply" viewBox="0 0 24 24"><path d="M9.5 15 4 9.5 9.5 4"/><path d="M4 9.5h10a6 6 0 0 1 6 6V20"/></symbol>
+ <symbol id="replyall" viewBox="0 0 24 24"><path d="M8 15 2.5 9.5 8 4"/><path d="M12.5 15 7 9.5 12.5 4"/><path d="M7 9.5h7.5a6 6 0 0 1 6 6V20"/></symbol>
+ <symbol id="fwd" viewBox="0 0 24 24"><path d="M14.5 15 20 9.5 14.5 4"/><path d="M20 9.5H10a6 6 0 0 0-6 6V20"/></symbol>
+ <symbol id="sidebar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15M5.5 8h1.5M5.5 11h1.5"/></symbol>
+ <symbol id="filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></symbol>
+ <symbol id="clip" viewBox="0 0 24 24"><path d="m20 11.5-8 8a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/></symbol>
+ <symbol id="logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></symbol>
+ <symbol id="reload" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+ <symbol id="xmark" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+</defs></svg>
+
+<div id="login"><form onsubmit="login(event)">
+  <div class="appicon"><svg class="i"><use href="#envelope"/></svg></div>
+  <h1>Bem-vindo ao Mail</h1><p>Entre com sua conta iCloud</p>
+  <input id="u" type="email" placeholder="E-mail do iCloud" required>
+  <input id="p" type="password" placeholder="Senha de app" required>
+  <button id="lb">Entrar</button>
+</form></div>
+
+<div id="app">
+  <aside class="side">
+    <div class="top"><div class="pill"><button title="Ocultar barra lateral" onclick="app.classList.add('nosb')"><svg class="i"><use href="#sidebar"/></svg></button></div></div>
+    <h3>Favoritos</h3><div id="fav"></div>
+    <h3>iCloud</h3><div id="folders"></div>
+    <div class="me"><div id="meav"></div><span id="who" title="Clique para alterar seu nome" onclick="setName()"></span><button title="Sair" onclick="logout()"><svg class="i"><use href="#logout"/></svg></button></div>
+  </aside>
+  <section class="col listcol">
+    <div class="tb">
+      <div class="pill" id="sbbtn" style="display:none"><button onclick="app.classList.remove('nosb')"><svg class="i"><use href="#sidebar"/></svg></button></div>
+      <div class="title"><b id="ftitle">Entrada — iCloud</b><small id="fcount"></small></div>
+      <div class="pill"><button title="Somente não lidas" onclick="toggleUnread(this)"><svg class="i"><use href="#filter"/></svg></button><button title="Atualizar" onclick="loadList()"><svg class="i"><use href="#reload"/></svg></button></div>
+    </div>
+    <div id="list"></div>
+  </section>
+  <section class="col">
+    <div class="tb">
+      <div class="pill"><button title="Nova mensagem" onclick="openCompose()"><svg class="i"><use href="#compose"/></svg></button></div>
+      <div class="pill"><button class="act" title="Responder" onclick="reply(false)"><svg class="i"><use href="#reply"/></svg></button><button class="act" title="Responder a todos" onclick="reply(true)"><svg class="i"><use href="#replyall"/></svg></button><button class="act" title="Encaminhar" onclick="forward()"><svg class="i"><use href="#fwd"/></svg></button></div>
+      <div class="pill"><button class="act" title="Arquivar" onclick="act('archive')"><svg class="i"><use href="#archive"/></svg></button><button class="act" title="Apagar" onclick="act('trash')"><svg class="i"><use href="#trash"/></svg></button><button class="act" title="Lixo eletrônico" onclick="act('junk')"><svg class="i"><use href="#junkbin"/></svg></button></div>
+      <div class="pill"><button class="act" id="flagb" title="Sinalizar" onclick="toggleFlag()"><svg class="i"><use href="#flag"/></svg></button></div>
+      <div class="sp"></div>
+      <div class="pill" id="sp"><input id="q" placeholder="Buscar" oninput="render()"><button title="Buscar" onclick="sp.classList.toggle('searching');q.focus()"><svg class="i"><use href="#search"/></svg></button></div>
+    </div>
+    <div id="view"><div class="empty">Nenhuma mensagem selecionada</div></div>
+  </section>
+</div>
+
+<div id="composer"><div class="w">
+  <div class="wt"><button onclick="closeCompose()" title="Fechar"><svg class="i"><use href="#xmark"/></svg></button><b id="ctitle">Nova Mensagem</b><button class="pill sendb" title="Enviar" onclick="send()"><svg class="i"><use href="#up"/></svg></button></div>
+  <div class="f"><label>Para:</label><input id="cto"></div>
+  <div class="f"><label>Cc:</label><input id="ccc"></div>
+  <div class="f"><label>Assunto:</label><input id="csub" oninput="ctitle.textContent=this.value||'Nova Mensagem'"></div>
+  <textarea id="cbody"></textarea>
+</div></div>
+<div id="toast"></div>
+
+<script>
+let S=localStorage.sess, folder='INBOX', folderName='Entrada', cur=null, curUid=null, msgs=[], onlyUnread=false, folders=[];
+const $=id=>document.getElementById(id);
+// Ícones embutidos direto (sem <use>), mais compatível entre navegadores
+const sym=n=>{const s=document.getElementById(n);return s?`<svg class="i" viewBox="${s.getAttribute('viewBox')}">${s.innerHTML}</svg>`:''};
+const ic=sym;
+function inlineIcons(root=document){root.querySelectorAll('svg.i use').forEach(u=>{const n=(u.getAttribute('href')||'').slice(1);u.parentNode.outerHTML=sym(n);});}
+inlineIcons();
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colors=['#ff6b6b','#ff9f43','#f7b731','#20bf6b','#2d98da','#5f6fff','#a55eea','#eb3b8a','#8395a7'];
+const personal=/^(gmail|googlemail|icloud|me|mac|outlook|hotmail|live|msn|yahoo|ymail|aol|proton|protonmail|pm|uol|bol|terra|ig|gmx|zoho|yandex|mail)\./i;
+function brand(addr){let d=(addr||'').split('@')[1];if(!d)return'';d=d.toLowerCase();if(personal.test(d))return'';
+  const p=d.split('.');const n=p.length>2&&/^(com|co|org|net|gov|edu)$/.test(p[p.length-2])?3:2;return p.slice(-n).join('.');}
+function avErr(img){const nx=img.dataset.next;if(nx){img.dataset.next='';img.className='logo';img.src=nx;}else img.remove();}
+const av=(n,addr,hash)=>{n=(n||addr||'?').trim();const h=[...n].reduce((a,c)=>a+c.charCodeAt(0),0);const ini=n.replace(/["<].*/,'').split(/[\s@.]+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  const b=brand(addr);const logo=b?`https://www.google.com/s2/favicons?domain=${b}&sz=128`:'';
+  const img=hash?`<img src="https://gravatar.com/avatar/${hash}?s=96&d=404" data-next="${logo}" onerror="avErr(this)" loading="lazy">`:(logo?`<img class="logo" src="${logo}" onerror="this.remove()" loading="lazy">`:'');
+  return `<div class="av" style="background:linear-gradient(180deg,${colors[h%9]}bb,${colors[h%9]})">${esc(ini)}${img}</div>`};
+function setName(){const v=prompt('Seu nome:',localStorage.myname||'');if(v!==null){localStorage.myname=v.trim();showMe();}}
+function showMe(){const nm=localStorage.myname||localStorage.user.split('@')[0];$('who').textContent=nm;$('meav').innerHTML=av(nm,null,localStorage.myhash);$('meav').title=localStorage.user;}
+const fmt=d=>{d=new Date(d);const t=new Date();if(d.toDateString()===t.toDateString())return d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const y=new Date(t);y.setDate(t.getDate()-1);if(d.toDateString()===y.toDateString())return 'Ontem';return d.toLocaleDateString('pt-BR',{day:'numeric',month:'numeric',year:'2-digit'})};
+const toast=m=>{$('toast').textContent=m;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',2500)};
+async function api(path,opt={}){const r=await fetch(path,{...opt,headers:{'content-type':'application/json','x-session':S}});
+  const j=await r.json();if(r.status===401&&path!=='/api/login')logout();if(!r.ok)throw new Error(j.error);return j;}
+async function login(e){e.preventDefault();$('lb').textContent='Entrando…';
+  try{const j=await api('/api/login',{method:'POST',body:JSON.stringify({user:$('u').value,pass:$('p').value})});
+    S=localStorage.sess=j.session;localStorage.user=j.user;localStorage.myhash=j.hash;start();}catch(err){toast(err.message)}$('lb').textContent='Entrar';}
+function logout(){api('/api/logout',{method:'POST'}).catch(()=>{});const nm=localStorage.myname;localStorage.clear();if(nm)localStorage.myname=nm;S=null;$('app').style.display='none';$('login').style.display='grid';}
+const icons={'\\Sent':'send','\\Drafts':'doc','\\Trash':'trash','\\Junk':'junk','\\Archive':'archive'};
+const names={'\\Sent':'Enviados','\\Drafts':'Rascunhos','\\Trash':'Lixo','\\Junk':'Lixo Eletrônico','\\Archive':'Arquivo'};
+const order=['INBOX','\\Drafts','\\Sent','\\Junk','\\Trash','\\Archive'];
+async function start(){$('login').style.display='none';$('app').style.display='grid';showMe();
+  new MutationObserver(()=>$('sbbtn').style.display=app.classList.contains('nosb')?'flex':'none').observe(app,{attributes:true});
+  loadList();
+  folders=await api('/api/folders');
+  folders.forEach(f=>{f.label=f.path==='INBOX'?'Entrada':(names[f.special]||f.name);f.icon=f.path==='INBOX'?'tray':icons[f.special]||'folder';f.k=f.path==='INBOX'?0:(order.indexOf(f.special)+1||99)});
+  folders.sort((a,b)=>a.k-b.k||a.label.localeCompare(b.label));
+  const row=(f,lbl)=>`<div class="fd ${f.path===folder?'active':''}" data-p="${esc(f.path)}" data-n="${esc(f.label)}">${ic(f.icon)}<span>${esc(lbl||f.label)}</span>${f.unseen&&f.special!=='\\Trash'&&f.special!=='\\Junk'?`<span class="n">${f.unseen}</span>`:''}</div>`;
+  const inbox=folders.find(f=>f.path==='INBOX'),sent=folders.find(f=>f.special==='\\Sent'),dr=folders.find(f=>f.special==='\\Drafts');
+  $('fav').innerHTML=[inbox&&row({...inbox,icon:'trays'},'Todas as Entradas'),dr&&row({...dr,unseen:0},'Todos os Rascunhos'),sent&&row({...sent,unseen:0},'Todos os Enviados')].join('');
+  $('folders').innerHTML=folders.map(f=>row(f)).join('');
+  document.querySelectorAll('.fd').forEach(el=>el.onclick=()=>{folder=el.dataset.p;folderName=el.dataset.n;
+    document.querySelectorAll('.fd').forEach(x=>x.classList.toggle('active',x.dataset.p===folder));loadList();});}
+async function loadList(){$('ftitle').textContent=folderName+' — iCloud';$('list').innerHTML='<div class="loading">Carregando…</div>';$('fcount').textContent='';
+  curUid=null;cur=null;$('view').innerHTML='<div class="empty">Nenhuma mensagem selecionada</div>';setActs(false);
+  try{msgs=await api('/api/messages?folder='+encodeURIComponent(folder));render();}catch(e){toast(e.message);$('list').innerHTML='';}}
+function render(){const q=$('q').value.toLowerCase();
+  const ms=msgs.filter(m=>(!onlyUnread||!m.seen)&&(!q||(m.from+m.subject+m.preview).toLowerCase().includes(q)));
+  $('fcount').textContent=`${msgs.length} mensage${msgs.length===1?'m':'ns'}`;
+  $('list').innerHTML=ms.map(m=>`<div class="msg ${m.seen?'':'unread'} ${m.flagged?'flagged':''} ${m.uid===curUid?'active':''}" data-u="${m.uid}">${av(m.from,m.fromAddr,m.hash)}<div class="bx">
+    <div class="r1"><b>${esc(m.from)}</b><span>${m.hasAtt?ic('clip'):''}${fmt(m.date)}</span></div><div class="r2">${esc(m.subject)}</div><div class="r3">${esc(m.preview)||'&nbsp;'}</div></div></div>`).join('')||'<div class="loading">Nenhuma mensagem</div>';
+  document.querySelectorAll('.msg').forEach(el=>el.onclick=()=>openMsg(+el.dataset.u));}
+function toggleUnread(b){onlyUnread=!onlyUnread;b.style.color=onlyUnread?'var(--accent)':'';render();}
+function setActs(on){document.querySelectorAll('.act').forEach(b=>b.disabled=!on);}
+async function openMsg(uid){curUid=uid;const mm=msgs.find(m=>m.uid===uid);mm.seen=true;render();setActs(true);
+  $('flagb').innerHTML=ic(mm.flagged?'flagf':'flag');$('flagb').classList.toggle('orange',mm.flagged);
+  $('view').innerHTML='<div class="loading">Carregando…</div>';
+  try{const m=await api(`/api/message/${uid}?folder=${encodeURIComponent(folder)}`);if(curUid!==uid)return;cur=m;
+  $('view').innerHTML=`<div class="cnt">1 Mensagem</div><div class="hd">${av(m.fromName,m.fromAddr,m.hash)}<div class="m"><b>${esc(m.fromName)}</b><div class="s">${esc(m.subject)}</div>
+    <div class="t">Para: ${esc(m.to)}${m.cc?` &nbsp;Cc: ${esc(m.cc)}`:''}</div></div><div class="rt">${fmt(m.date)}<a onclick="this.parentNode.parentNode.querySelector('.t').insertAdjacentHTML('afterend','<div class=t>De: ${esc(esc(m.from))}</div>');this.remove()">Detalhes</a></div></div>
+    ${m.attachments.length?`<div class="att" style="padding-top:12px">${m.attachments.map(a=>`<span>${ic('clip')}${esc(a)}</span>`).join('')}</div>`:''}
+    <div class="body">${m.html?'<iframe sandbox="allow-popups allow-same-origin" id="fr"></iframe>':`<pre>${esc(m.text)}</pre>`}</div>`;
+  if(m.html){const fr=$('fr');fr.srcdoc='<base target="_blank"><style>body{margin:0;font:13px -apple-system,Segoe UI,sans-serif}img{max-width:100%;height:auto}</style>'+m.html;
+    fr.onload=()=>{fr.style.height=fr.contentDocument.documentElement.scrollHeight+20+'px'};}
+  }catch(e){toast(e.message)}}
+async function act(a){if(!curUid)return;const uid=curUid;
+  try{await api('/api/action',{method:'POST',body:JSON.stringify({folder,uid,action:a})});
+    const i=msgs.findIndex(m=>m.uid===uid);msgs.splice(i,1);toast({archive:'Arquivada',trash:'Apagada',junk:'Movida para Lixo Eletrônico'}[a]);
+    const nx=msgs[i]||msgs[i-1];if(nx)openMsg(nx.uid);else{curUid=null;render();$('view').innerHTML='<div class="empty">Nenhuma mensagem selecionada</div>';setActs(false);}}catch(e){toast(e.message)}}
+async function toggleFlag(){const m=msgs.find(x=>x.uid===curUid);if(!m)return;m.flagged=!m.flagged;
+  $('flagb').innerHTML=ic(m.flagged?'flagf':'flag');$('flagb').classList.toggle('orange',m.flagged);render();
+  api('/api/action',{method:'POST',body:JSON.stringify({folder,uid:curUid,action:m.flagged?'flag':'unflag'})}).catch(e=>toast(e.message));}
+function openCompose(to='',sub='',body='',cc=''){cto.value=to;ccc.value=cc;csub.value=sub;cbody.value=body;ctitle.textContent=sub||'Nova Mensagem';$('composer').style.display='grid';(to?cbody:cto).focus();cbody.setSelectionRange(0,0);}
+function closeCompose(){$('composer').style.display='none';}
+const quote=()=>`\n\n\nEm ${new Date(cur.date).toLocaleString('pt-BR')}, ${cur.from} escreveu:\n\n`+cur.text.split('\n').map(l=>'> '+l).join('\n');
+function reply(all){if(!cur)return;const me=localStorage.user.toLowerCase();
+  const cc=all?[cur.to,cur.cc].join(',').split(',').map(s=>s.trim()).filter(s=>s&&!s.toLowerCase().includes(me)).join(', '):'';
+  openCompose(cur.fromAddr,(/^re:/i.test(cur.subject)?'':'Re: ')+cur.subject,quote(),cc);}
+function forward(){if(!cur)return;openCompose('','Fwd: '+cur.subject,`\n\n\nInício da mensagem encaminhada:\n\nDe: ${cur.from}\nAssunto: ${cur.subject}\nData: ${new Date(cur.date).toLocaleString('pt-BR')}\nPara: ${cur.to}\n\n${cur.text}`);}
+async function send(){if(!cto.value)return toast('Informe o destinatário');
+  try{await api('/api/send',{method:'POST',body:JSON.stringify({name:localStorage.myname||localStorage.user.split('@')[0],to:cto.value,cc:ccc.value,subject:csub.value,text:cbody.value})});closeCompose();toast('Mensagem enviada');}catch(e){toast(e.message)}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCompose();});
+if(S)start().catch(logout);
+</script>
+</body>
+</html>
