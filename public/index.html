@@ -422,7 +422,82 @@ select.gs{display:none!important}
 .side .top .newb:hover{filter:brightness(1.08)}.side .top .newb:active{transform:scale(.96)}
 .side .top .newb svg.i{width:18px;height:18px;color:#fff}
 #composer.full .w{width:calc(100vw - 24px);max-width:none;height:calc(100vh - 24px);border-radius:22px}
-#composer.full textarea{font-size:14px;padding:18px 22px;max-width:none}</style>
+#composer.full textarea{font-size:14px;padding:18px 22px;max-width:none}
+/* ===================================================================
+   Identidade visual do Mail no macOS 26 (Tahoe) — Liquid Glass
+   =================================================================== */
+:root{--glass:rgba(255,255,255,.62);--glassb:rgba(255,255,255,.85);--glassh:rgba(0,0,0,.055);--sidebg:rgba(236,239,245,.72)}
+@media (prefers-color-scheme:dark){:root{--glass:rgba(58,58,64,.55);--glassb:rgba(255,255,255,.14);--glassh:rgba(255,255,255,.08);--sidebg:rgba(44,46,54,.7)}}
+/* Barra lateral: painel de vidro flutuante, sem barra de rolagem */
+.side{scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain;
+ margin:8px 0 8px 8px;border-radius:20px;padding:8px 8px 12px;
+ background:var(--sidebg);backdrop-filter:blur(50px) saturate(1.9);-webkit-backdrop-filter:blur(50px) saturate(1.9);
+ border:none;box-shadow:0 0 0 .5px rgba(0,0,0,.07),inset 0 0 0 1px rgba(255,255,255,.55),0 8px 28px -10px rgba(0,0,0,.18)}
+.side::-webkit-scrollbar{display:none;width:0;height:0}
+@media (prefers-color-scheme:dark){.side{box-shadow:0 0 0 .5px rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.05),0 8px 28px -10px rgba(0,0,0,.6)}}
+.side .top{justify-content:flex-end;padding:2px 0 4px;min-height:38px}
+.side .top .sbt{width:34px;height:34px;border-radius:999px;color:var(--sub2);transition:background .15s,color .15s}
+.side .top .sbt:hover{background:var(--glassh);color:var(--txt)}.side .top .sbt svg.i{width:20px;height:20px;stroke-width:1.45}
+.side h3{font-size:11px;font-weight:700;color:var(--sub);padding:12px 10px 5px;letter-spacing:.01em}
+.fd{gap:9px;padding:6px 10px;border-radius:10px;font-size:13px;color:var(--txt);transition:background .12s}
+.fd svg.i,.fd.flag svg.i{width:19px;height:19px;stroke-width:1.5;color:var(--accent)}
+.fd.active{background:rgba(0,0,0,.08);color:var(--txt);font-weight:500}
+.fd.active svg.i{color:var(--accent)}
+.fd .n{font-weight:500;color:var(--sub)}
+@media (prefers-color-scheme:dark){.fd.active{background:rgba(255,255,255,.1)}}
+.side .me{display:none}
+/* Barra de ferramentas: botões em cápsulas de vidro */
+.pill{height:36px;padding:0 2px;background:var(--glass);border:none;
+ backdrop-filter:blur(16px) saturate(1.9);-webkit-backdrop-filter:blur(16px) saturate(1.9);
+ box-shadow:0 0 0 .5px rgba(0,0,0,.09),0 2px 10px -2px rgba(0,0,0,.1),inset 0 1px 0 var(--glassb),inset 0 -.5px 0 rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){.pill{box-shadow:0 0 0 .5px rgba(255,255,255,.13),0 2px 10px -2px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12)}}
+.pill button{height:32px;min-width:36px;padding:0 7px;color:var(--txt);transition:background .15s,transform .12s}
+.pill button:hover{background:var(--glassh)}
+.pill button:active{transform:scale(.92)}
+.pill button svg.i{width:19px;height:19px;stroke-width:1.5}
+.pill button.chev{min-width:24px;padding:0 6px 0 2px}.pill button.chev svg.i{width:12px;height:12px;stroke-width:2}
+.pill button.wchev{gap:3px}.pill button.wchev svg.i+svg.i{width:11px;height:11px;stroke-width:2.2;opacity:.8}
+#flagb svg.i{color:#ff9500}
+/* Borda de rolagem suave (scroll edge effect) */
+.tb::before{background:linear-gradient(var(--bg) 20%,color-mix(in srgb,var(--bg) 0%,transparent));
+ backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+ mask:linear-gradient(#000 45%,transparent);-webkit-mask:linear-gradient(#000 45%,transparent)}
+.listcol .tb .title b{font-size:13px;font-weight:700}.listcol .tb .title small{font-size:11px;color:var(--sub)}
+/* Busca: botão redondo que expande */
+#sp{width:36px;padding:0;justify-content:center;transition:width .35s cubic-bezier(.3,1.3,.5,1)}
+#sp button{order:-1;min-width:32px;padding:0;color:var(--txt);pointer-events:auto}
+#sp button svg.i{width:18px;height:18px}
+#sp #q{display:block;width:0;flex:1;padding:0;opacity:0;transition:opacity .2s}
+#sp.searching{width:min(280px,26vw);justify-content:flex-start;padding:0 10px 0 4px}
+#sp.searching button{color:var(--sub)}
+#sp.searching #q{opacity:1;padding:0 4px}
+/* Lista */
+.msg.active{background:var(--accent);box-shadow:none}
+.msg.unread::before{width:10px;height:10px;left:7px;top:12px}
+/* Barras de rolagem discretas (aparecem só ao passar o mouse, como no macOS) */
+#list,#view{scrollbar-width:thin;scrollbar-color:transparent transparent}
+#list:hover,#view:hover{scrollbar-color:rgba(128,128,128,.45) transparent}
+/* Categorias */
+#cats .c-todos.on{background:#8e8e93}
+/* ===== Ajustes no estilo da janela de Ajustes do macOS ===== */
+#settings .sw{width:620px;height:min(560px,86vh);border-radius:24px;background:rgba(246,246,248,.86)}
+@media (prefers-color-scheme:dark){#settings .sw{background:rgba(38,38,42,.9)}}
+#settings .st{grid-template-columns:40px 1fr 40px;padding:10px 12px 0}
+#settings .st b{font-size:13px;font-weight:700}
+.stabs{display:flex;justify-content:center;gap:2px;padding:6px 12px 10px;border-bottom:.5px solid var(--line)}
+.stabs button{flex-direction:column;gap:3px;min-width:76px;padding:6px 8px 5px;border-radius:10px;font-size:11px;color:var(--sub2);transition:background .15s,color .15s}
+.stabs button svg.i{width:24px;height:24px;stroke-width:1.4}
+.stabs button:hover{background:var(--glassh);color:var(--txt)}
+.stabs button.on{background:var(--glassh);color:var(--accent)}
+#settings .sb{flex:1;padding:6px 22px 22px}
+#settings .pane{display:none}#settings .pane.on{display:block;animation:pop .2s ease}
+#settings .grp{background:rgba(255,255,255,.7);border:none;box-shadow:0 0 0 .5px rgba(0,0,0,.08)}
+@media (prefers-color-scheme:dark){#settings .grp{background:rgba(255,255,255,.05);box-shadow:0 0 0 .5px rgba(255,255,255,.1)}}
+.acct{display:flex;align-items:center;gap:12px;padding:14px}
+.acct .av{width:44px;height:44px;font-size:16px}.acct b{display:block;font-size:13px}.acct small{color:var(--sub);font-size:12px}
+.acct .out{margin-left:auto;height:28px;padding:0 14px;border-radius:999px;font-size:12px;background:rgba(0,0,0,.06)}
+.acct .out:hover{background:#ff3b30;color:#fff}
+@media (prefers-color-scheme:dark){.acct .out{background:rgba(255,255,255,.1)}}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -474,6 +549,10 @@ select.gs{display:none!important}
  <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m3.5 17 5-4.5 4 3.5 3-2.5 5 4"/></symbol>
  <symbol id="clear" viewBox="0 0 24 24"><path d="M6 5h12M12 5l-3 14M4 20 20 4"/></symbol>
  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+ <symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="dots" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M15.8 8.5v4.8a2.6 2.6 0 0 0 5.2 0V12a9 9 0 1 0-3.5 7.1"/></symbol>
  <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
 </defs></svg>
 
@@ -487,7 +566,7 @@ select.gs{display:none!important}
 
 <div id="app">
   <aside class="side">
-    <div class="top"><button class="newb" title="Nova mensagem (Ctrl+N)" onclick="openCompose()"><svg class="i"><use href="#compose"/></svg></button><div class="pill"><button title="Ocultar barra lateral" onclick="app.classList.add('nosb')"><svg class="i"><use href="#sidebar"/></svg></button></div></div>
+    <div class="top"><button class="sbt" title="Ocultar barra lateral" onclick="app.classList.add('nosb')"><svg class="i"><use href="#sidebar"/></svg></button></div>
     <h3 id="favh">Favoritos</h3><div id="fav"></div>
     <h3 id="smh">Caixas Inteligentes</h3><div id="smart"></div>
     <h3 id="fh">iCloud<button class="add" title="Nova Pasta" onclick="event.stopPropagation();newFolder()"><svg class="i"><use href="#plus"/></svg></button></h3><div id="folders"></div>
@@ -497,7 +576,7 @@ select.gs{display:none!important}
     <div class="tb">
       <div class="pill" id="sbbtn" style="display:none"><button onclick="app.classList.remove('nosb')"><svg class="i"><use href="#sidebar"/></svg></button></div>
       <div class="title"><b id="ftitle">Entrada — iCloud</b><small id="fcount"></small></div>
-      <div class="pill"><button title="Somente não lidas" onclick="toggleUnread(this)"><svg class="i"><use href="#filter"/></svg></button><button title="Atualizar" onclick="loadList()"><svg class="i"><use href="#reload"/></svg></button></div>
+      <div class="pill"><button id="unb" title="Filtrar: somente não lidas" onclick="toggleUnread(this)"><svg class="i"><use href="#filter"/></svg></button><button title="Mais opções" onclick="moreMenu(this)"><svg class="i"><use href="#dots"/></svg></button></div>
     </div>
     <div id="cats"></div>
     <div id="list"></div>
@@ -507,10 +586,10 @@ select.gs{display:none!important}
       <div class="pill"><button title="Nova mensagem" onclick="openCompose()"><svg class="i"><use href="#compose"/></svg></button></div>
       <div class="pill"><button class="act" title="Responder" onclick="reply(false)"><svg class="i"><use href="#reply"/></svg></button><button class="act" title="Responder a todos" onclick="reply(true)"><svg class="i"><use href="#replyall"/></svg></button><button class="act" title="Encaminhar" onclick="forward()"><svg class="i"><use href="#fwd"/></svg></button></div>
       <div class="pill"><button class="act" title="Arquivar" onclick="act('archive')"><svg class="i"><use href="#archive"/></svg></button><button class="act" title="Apagar" onclick="act('trash')"><svg class="i"><use href="#trash"/></svg></button><button class="act" title="Lixo eletrônico" onclick="act('junk')"><svg class="i"><use href="#junkbin"/></svg></button></div>
-      <div class="pill"><button class="act" title="Mover para…" onclick="moveMenu(this)"><svg class="i"><use href="#move"/></svg></button></div>
-      <div class="pill"><button class="act" id="flagb" title="Sinalizar" onclick="toggleFlag()"><svg class="i"><use href="#flag"/></svg></button></div>
+      <div class="pill"><button class="act wchev" title="Mover para…" onclick="moveMenu(this)"><svg class="i"><use href="#folder"/></svg><svg class="i"><use href="#chev"/></svg></button></div>
+      <div class="pill"><button class="act" id="flagb" title="Sinalizar" onclick="toggleFlag()"><svg class="i"><use href="#flagf"/></svg></button><button class="act chev" title="Mais ações" onclick="flagMore(this)"><svg class="i"><use href="#chev"/></svg></button></div>
       <div class="sp"></div>
-      <div class="pill" id="sp"><input id="q" placeholder="Buscar (Enter busca na pasta toda)" oninput="render()" onkeydown="if(event.key==='Enter')serverSearch()"><button title="Buscar" onclick="sp.classList.toggle('searching');q.focus()"><svg class="i"><use href="#search"/></svg></button></div>
+      <div class="pill" id="sp"><input id="q" placeholder="Buscar" oninput="render()" onkeydown="if(event.key==='Enter')serverSearch();if(event.key==='Escape'){this.value='';render();this.blur()}" onblur="if(!this.value)sp.classList.remove('searching')"><button title="Buscar (Enter busca na pasta toda)" onmousedown="event.preventDefault()" onclick="sp.classList.add('searching');q.focus()"><svg class="i"><use href="#search"/></svg></button></div>
     </div>
     <div id="view"><div class="empty">Nenhuma mensagem selecionada</div></div>
   </section>
@@ -549,24 +628,36 @@ select.gs{display:none!important}
 <div id="menu"></div>
 <div id="dlg"><div class="dw"></div></div>
 <div id="settings"><div class="sw">
-  <div class="st"><button onclick="closeSettings()" title="Fechar"><svg class="i"><use href="#xmark"/></svg></button><b>Ajustes</b><span></span></div>
+  <div class="st"><button onclick="closeSettings()" title="Fechar"><svg class="i"><use href="#xmark"/></svg></button><b id="stitle">Geral</b><span></span></div>
+  <div class="stabs"><button data-t="geral" class="on"><svg class="i"><use href="#gear"/></svg>Geral</button><button data-t="contas"><svg class="i"><use href="#at"/></svg>Contas</button><button data-t="visu"><svg class="i"><use href="#eye"/></svg>Visualização</button><button data-t="lateral"><svg class="i"><use href="#sidebar"/></svg>Barra Lateral</button></div>
   <div class="sb">
+   <div class="pane on" data-p="geral">
     <h4>Geral</h4>
     <div class="grp">
       <label class="ln">Nome<input id="sname" placeholder="Seu nome"></label>
       <label class="ln">Aparência<select id="stheme"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
       <div class="ln">Cor de destaque<div id="saccent" class="sw8"></div></div>
     </div>
-    <h4>Visualização</h4>
+   </div>
+   <div class="pane" data-p="contas">
+    <h4>iCloud</h4>
+    <div class="grp"><div class="acct"><div id="sacav"></div><div><b id="sacnm"></b><small id="sacem"></small></div><button class="out" onclick="closeSettings();logout()">Sair</button></div></div>
+    <p class="hint">Conectado via IMAP com senha de app do iCloud.</p>
+   </div>
+   <div class="pane" data-p="visu">
+    <h4>Lista de mensagens</h4>
     <div class="grp">
       <label class="ln">Categorias na Entrada<input type="checkbox" id="scats"></label>
       <label class="ln">Mostrar fotos dos remetentes na lista<input type="checkbox" id="sphotos"></label>
       <label class="ln">Mostrar contador de não lidas<input type="checkbox" id="scounts"></label>
       <label class="ln">Mostrar seção iCloud na barra lateral<input type="checkbox" id="sacc"></label>
     </div>
-    <h4>Barra lateral</h4>
+   </div>
+   <div class="pane" data-p="lateral">
+    <h4>Caixas de correio</h4>
     <div class="grp" id="sfolders"></div>
     <p class="hint">Favoritos aparecem no topo. Desmarque “Visível” para esconder a pasta da seção iCloud.</p>
+   </div>
   </div>
 </div></div>
 <div id="toast"></div>
@@ -745,7 +836,7 @@ async function serverSearch(){const v=$('q').value.trim();searchQ=v;$('list').in
   try{msgs=await api(`/api/messages?folder=${encodeURIComponent(folder)}&limit=200${v?'&q='+encodeURIComponent(v):''}`);
     const keep=$('q').value;$('q').value='';render();$('q').value=keep;$('fcount').textContent=v?`${msgs.length} resultado${msgs.length===1?'':'s'} para “${v}”`:$('fcount').textContent;}catch(e){toast(e.message)}}
 function render(){const q=$('q').value.toLowerCase();
-  renderCats();const ms=msgs.filter(m=>(!catOn()||(m.cat||'principal')===cat)&&(!onlyUnread||!m.seen)&&(!q||(m.from+m.subject+m.preview).toLowerCase().includes(q)));
+  renderCats();const ms=msgs.filter(m=>(!catOn()||cat==='todos'||(m.cat||'principal')===cat)&&(!onlyUnread||!m.seen)&&(!q||(m.from+m.subject+m.preview).toLowerCase().includes(q)));
   $('fcount').textContent=`${msgs.length} mensage${msgs.length===1?'m':'ns'}`;
   $('list').innerHTML=ms.map(m=>`<div class="msg ${m.seen?'':'unread'} ${m.flagged?'flagged':''} ${m.uid===curUid?'active':''}" data-u="${m.uid}">${cfg.photos?av(m.from,m.fromAddr,m.hash):''}<div class="bx">
     <div class="r1"><b>${esc(m.from)}</b><span>${m.answered?ic('reply').replace('class="i"','class="i rep"'):''}${m.hasAtt?ic('clip'):''}${fmt(m.date)}</span></div><div class="r2">${esc(m.subject)}</div><div class="r3">${esc(m.preview)||'&nbsp;'}</div></div></div>`).join('')+(!searchQ&&!q&&msgs.length>=limit?'<button class="more" onclick="loadMore()">Carregar mais mensagens</button>':'')||'<div class="loading">Nenhuma mensagem</div>';
@@ -899,17 +990,17 @@ window.addEventListener('beforeunload',e=>{if(pending){e.preventDefault();e.retu
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&pending&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&!e.target.isContentEditable){e.preventDefault();undoSend();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('dlg').style.display==='grid')return closeDlg();if($('menu').style.display==='block')return hideMenu();closeCompose();}});
 // ===== Categorias (estilo Mail do macOS) =====
-const CATS=[['principal','Principal','person'],['transacoes','Transações','cart'],['atualizacoes','Atualizações','bubble'],['promocoes','Promoções','megaphone']];
-let cat='principal';
+const CATS=[['todos','Todos','trays'],['principal','Principal','person'],['transacoes','Transações','cart'],['atualizacoes','Atualizações','bubble'],['promocoes','Promoções','megaphone']];
+let cat=localStorage.cat||'todos';
 const catOn=()=>cfg.cats&&folder==='INBOX'&&!smart;
-const CATC={principal:'var(--accent)',transacoes:'#34c759',atualizacoes:'#5e5ce6',promocoes:'#ff375f'};
+const CATC={todos:'#8e8e93',principal:'var(--accent)',transacoes:'#34c759',atualizacoes:'#5e5ce6',promocoes:'#ff375f'};
 function renderCats(){const el=$('cats');el.style.display=catOn()?'flex':'none';$('list').classList.toggle('withcats',catOn());if(!catOn())return;
   if(!el.querySelector('.thumb')){
     el.innerHTML='<div class="thumb"></div>'+CATS.map(([k,l,i])=>`<button class="c-${k}" data-k="${k}" title="${l}">${ic(i)}<span>${l}</span><em></em></button>`).join('');
-    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(cat===b.dataset.k)return;cat=b.dataset.k;render();});
+    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(cat===b.dataset.k)return;cat=localStorage.cat=b.dataset.k;render();});
     requestAnimationFrame(()=>moveThumb(false));}
   el.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;b.classList.toggle('on',k===cat);
-    b.querySelector('em').style.opacity=k!==cat&&msgs.some(m=>(m.cat||'principal')===k&&!m.seen)?1:0;});
+    b.querySelector('em').style.opacity=k!==cat&&k!=='todos'&&msgs.some(m=>(m.cat||'principal')===k&&!m.seen)?1:0;});
   const ch=renderCats.last!==undefined&&renderCats.last!==cat;renderCats.last=cat;
   if(ch)moveThumb(true);else{const b=el.querySelector('button.on'),th=el.querySelector('.thumb');if(b&&th){th.style.background=CATC[cat];th.style.left=b.offsetLeft+'px';th.style.width=b.offsetWidth+'px';}}}
 // O "vidro" segue o botão enquanto ele se expande, com efeito elástico
@@ -934,7 +1025,20 @@ function openSettings(){sname.value=localStorage.myname||'';stheme.value=cfg.the
   saccent.querySelectorAll('i').forEach(el=>el.onclick=()=>{cfg.accent=el.dataset.c;saveCfg();applyTheme();openSettings();});
   const fav=cfg.fav||defFav();
   sfolders.innerHTML=folders.map(f=>`<div class="fr">${ic(f.icon)}<span>${esc(f.label)}</span><label><input type="checkbox" data-fav="${esc(f.path)}" ${fav.includes(f.path)?'checked':''}>Favorito</label><label><input type="checkbox" data-vis="${esc(f.path)}" ${cfg.hidden.includes(f.path)?'':'checked'}>Visível</label></div>`).join('')||'<div class="ln">Carregando pastas…</div>';
+  const nm=localStorage.myname||(localStorage.user||'').split('@')[0];sacav.innerHTML=av(nm,null,localStorage.myhash);sacnm.textContent=nm;sacem.textContent=localStorage.user||'';
   $('settings').style.display='grid';glassSelects($('settings'));}
+document.querySelectorAll('.stabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.stabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('#settings .pane').forEach(p=>p.classList.toggle('on',p.dataset.p===b.dataset.t));stitle.textContent=b.textContent.trim();});
+// Menu "…" da lista (como no Mail do macOS)
+function moreMenu(btn){const r=btn.getBoundingClientRect();showMenu(r.left,r.bottom+6,[
+  {label:'Somente não lidas',check:onlyUnread,fn:()=>toggleUnread($('unb'))},
+  {label:'Mostrar categorias',check:!!cfg.cats,fn:()=>{cfg.cats=!cfg.cats;saveCfg();render();}},
+  {label:'Mostrar fotos dos remetentes',check:!!cfg.photos,fn:()=>{cfg.photos=!cfg.photos;saveCfg();render();}},'-',
+  {label:'Atualizar',icon:'reload',fn:()=>{loadList();refreshCounts();}},
+  {label:'Nova Mensagem',icon:'compose',kbd:'Ctrl+N',fn:()=>openCompose()},'-',
+  {label:'Ajustes…',icon:'gear',fn:()=>openSettings()},
+  {label:'Sair',icon:'logout',red:true,fn:()=>logout()}]);}
+function flagMore(btn){if(!curUid)return;const r=btn.getBoundingClientRect();msgMenu(r.left,r.bottom+6,curUid);}
 function closeSettings(){$('settings').style.display='none';}
 sname.oninput=()=>{localStorage.myname=sname.value.trim();showMe();};
 stheme.onchange=()=>{cfg.theme=stheme.value;saveCfg();applyTheme();};
