@@ -2,3 +2,7 @@ node_modules/
 .env
 *.log
 scheduled.json
+*.bak
+.DS_Store
+Thumbs.db
+.vercel

@@ -1,9 +1,30 @@
 {
   "name": "mail-web",
   "version": "1.0.0",
+  "description": "Cliente de e-mail do iCloud para o navegador, inspirado no app Mail do macOS 26 (Tahoe).",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node server.js" },
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "icloud",
+    "email",
+    "imap",
+    "smtp",
+    "mail",
+    "macos",
+    "liquid-glass"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/niccolasrangel/email-web.git"
+  },
   "dependencies": {
     "express": "^4.21.2",
     "imapflow": "^1.0.170",
