@@ -858,8 +858,34 @@ async function openMsg(uid){const mm=msgs.find(m=>m.uid===uid);if(!mm)return;
     ${m.attachments.length?`<div class="att" style="padding-top:12px">${m.attachments.map(a=>`<a href="/api/attachment/${uid}/${a.i}?folder=${encodeURIComponent(folder)}&s=${encodeURIComponent(S)}&dl=1" title="Baixar">${ic('clip')}${esc(a.name)}<small>${kb(a.size)}</small></a>`).join('')}</div>`:''}
     <div class="body">${m.html?'<iframe sandbox="allow-popups allow-same-origin" id="fr"></iframe>':`<pre>${esc(m.text)}</pre>`}</div>`;
   if(m.html){const fr=$('fr');fr.srcdoc='<base target="_blank"><style>body{margin:0;padding:16px;font:13px -apple-system,Segoe UI,sans-serif}img{max-width:100%;height:auto}</style>'+m.html;
-    fr.onload=()=>{fr.style.height=fr.contentDocument.documentElement.scrollHeight+20+'px'};}
+    fr.onload=()=>{try{darkMail(fr)}catch(e){}fr.style.height=fr.contentDocument.documentElement.scrollHeight+20+'px'};}
   }catch(e){toast(e.message)}}
+// Escurece o corpo do email quando o tema é dark. Emails com design pesado (fundos coloridos/imagens grandes) ficam como estão.
+function darkMail(fr){
+  if(!matchMedia('(prefers-color-scheme:dark)').matches)return;
+  const d=fr.contentDocument,w=fr.contentWindow;if(!d||!d.body)return;
+  const rgb=s=>{const m=s.match(/[\d.]+/g);return m&&m.length>=3?m.map(Number):null};
+  const lum=c=>(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;
+  const sat=c=>(Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2]))/255;
+  const els=[d.documentElement,d.body,...d.body.querySelectorAll('*')];
+  const bg=new Map();let heavy=0;
+  for(const e of els){const cs=w.getComputedStyle(e),b=rgb(cs.backgroundColor),big=e.offsetWidth*e.offsetHeight>40000;
+    if(b&&(b[3]??1)>.1)bg.set(e,b);
+    if(big&&((b&&(b[3]??1)>.1&&sat(b)>.2&&lum(b)<.9)||cs.backgroundImage!=='none'))heavy++;}
+  const imgs=[...d.images].filter(i=>i.width*i.height>60000).length;
+  if(heavy>2||imgs>3)return;
+  const effBg=e=>{for(let p=e;p;p=p.parentElement)if(bg.has(p))return bg.get(p);return null};
+  const lightBg=e=>{const b=effBg(e);return !b||lum(b)>.8};
+  const fix=[];
+  for(const e of els){const cs=w.getComputedStyle(e),c=rgb(cs.color);
+    if(c&&lum(c)<.5&&sat(c)<.35&&lightBg(e))fix.push(e);}
+  for(const [e,b] of bg)if(lum(b)>.8)e.style.setProperty('background-color','#1e1e20','important');
+  for(const e of fix)e.style.setProperty('color','#e6e6e8','important');
+  d.documentElement.style.setProperty('background-color','#1e1e20','important');
+  if(!fix.includes(d.body)&&lum(rgb(w.getComputedStyle(d.body).color)||[0,0,0])<.5)d.body.style.setProperty('color','#e6e6e8','important');
+  d.querySelectorAll('a').forEach(a=>{const c=rgb(w.getComputedStyle(a).color);if(c&&lum(c)<.35)a.style.setProperty('color','#4ea1ff','important')});
+  fr.style.background='#1e1e20';
+}
 async function act(a,dest,uid=curUid){if(!uid)return;
   if(a==='trash'&&curFolder()?.special==='\\Trash')a='delete';
   try{await api('/api/action',{method:'POST',body:JSON.stringify({folder,uid,action:a,dest})});
